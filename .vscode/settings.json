@@ -1,0 +1,21 @@
+{
+  "editor.defaultFormatter": "biomejs.biome",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.biome": "explicit",
+    "source.organizeImports.biome": "explicit"
+  },
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/.astro": true,
+    "**/.wrangler": true,
+    "**/dist": true,
+    "**/.claude": true,
+    "**/.agents": true,
+    "pnpm-lock.yaml": true,
+    "worker-configuration.d.ts": true
+  },
+  "files.associations": {
+    "*.css": "tailwindcss"
+  }
+}
