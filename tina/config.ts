@@ -1,0 +1,37 @@
+import { defineConfig } from "tinacms";
+import { HeroCollection } from "./collections/hero";
+import { RoadmapCollection } from "./collections/roadmap";
+import { SocialLinksCollection } from "./collections/social-links";
+import { YoutubeCollection } from "./collections/youtube";
+
+const branch =
+  process.env.GITHUB_BRANCH ||
+  process.env.VERCEL_GIT_COMMIT_REF ||
+  process.env.WORKERS_CI_BRANCH || // Cloudflare Workers Builds
+  process.env.CF_PAGES_BRANCH || // Cloudflare Pages
+  process.env.HEAD || // Netlify
+  "main";
+
+export default defineConfig({
+  branch,
+  clientId: process.env.PUBLIC_TINA_CLIENT_ID,
+  token: process.env.TINA_TOKEN,
+  build: {
+    outputFolder: "admin",
+    publicFolder: "public",
+  },
+  media: {
+    tina: {
+      mediaRoot: "uploads",
+      publicFolder: "public",
+    },
+  },
+  schema: {
+    collections: [
+      HeroCollection,
+      RoadmapCollection,
+      SocialLinksCollection,
+      YoutubeCollection,
+    ],
+  },
+});

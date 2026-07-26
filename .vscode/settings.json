@@ -8,12 +8,8 @@
   "files.exclude": {
     "**/node_modules": true,
     "**/.astro": true,
-    "**/.wrangler": true,
     "**/dist": true,
-    "**/.claude": true,
-    "**/.agents": true,
-    "pnpm-lock.yaml": true,
-    "worker-configuration.d.ts": true
+    "pnpm-lock.yaml": true
   },
   "files.associations": {
     "*.css": "tailwindcss"

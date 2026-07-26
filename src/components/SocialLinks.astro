@@ -1,0 +1,24 @@
+---
+import type { CmsSocialLink } from "../lib/data";
+
+interface Props {
+	links: CmsSocialLink[];
+}
+
+const { links } = Astro.props;
+---
+
+{
+	links.length > 0 && (
+		<section class="mx-auto flex max-w-3xl flex-wrap justify-center gap-4 px-6 py-16">
+			{links.map((link) => (
+				<a
+					href={link.url}
+					class="rounded-md border border-gray-700 px-4 py-2 text-sm capitalize transition-colors hover:border-gray-500"
+				>
+					{link.platform}
+				</a>
+			))}
+		</section>
+	)
+}

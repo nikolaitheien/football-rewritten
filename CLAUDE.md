@@ -1,12 +1,30 @@
 ## Development
 
-When starting the dev server, use background mode:
+The site is wired to TinaCMS (git-based CMS — see "Content & TinaCMS" below). Local dev needs two long-running processes: Tina's local content API and the Astro dev server. Run both with:
 
 ```
-astro dev --background
+pnpm dev
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+This runs `tinacms dev` and `astro dev` together via `concurrently` (see `dev:tina`/`dev:astro` in package.json for the individual commands). Note: `tinacms dev -c "astro dev"` — the wrapping pattern TinaCMS's own docs usually recommend — does **not** work in this repo, because Astro's dev server self-backgrounds by default here (it prints its "ready" banner and returns immediately, even without `--background`). That fools `tinacms dev`'s `-c` supervisor into thinking the wrapped command exited, so it tears down the local Tina API. Running them side-by-side via `concurrently` instead avoids that: Astro still self-detaches into the background as normal, and `concurrently` (unlike `tinacms dev -c`) doesn't treat that as a reason to kill its sibling process.
+
+Because Astro self-backgrounds, stopping `pnpm dev` (Ctrl+C, or ending the task) only stops the Tina half — the Astro dev server keeps running detached and must be stopped separately with `astro dev stop` (also `astro dev status` / `astro dev logs`). Tina's local server has no background mode of its own; if it's left running, stop it by killing the process (it listens on ports 4001 and 9000).
+
+Without `pnpm dev:tina` (or the full `pnpm dev`) running, pages that fetch Tina content (e.g. `/`) will 500, because the generated Tina client has nothing local to query.
+
+## Content & TinaCMS
+
+Site content (hero, roadmap, social links, YouTube) lives as JSON under `src/content/*` and is edited via TinaCMS at `/admin` — either locally (`pnpm dev` running) or, once a Tina Cloud project exists, by any invited editor with no git access needed. Schema is defined per-collection in `tina/collections/*.ts`, aggregated in `tina/config.ts`. Astro's own `src/content.config.ts` is a thin placeholder only (to stop Astro auto-generating collections) — actual page data flows through TinaCMS's generated client (`src/lib/data.ts`), not `getCollection()`.
+
+Tina's `Collection` type has some structural quirks that are easy to trip over — e.g. `itemProps` is valid on a list-type *field's* `ui`, but not on a collection's own top-level `ui` (`UICollection` has no such property). Run `astro check` after touching `tina/config.ts`/`tina/collections/*.ts` rather than assuming a shape.
+
+`media.tina.mediaRoot` in `tina/config.ts` is deliberately `"uploads"`, not `""` — an empty `mediaRoot` scopes Tina's media manager to the entire `publicFolder` (`public/`), which sweeps in the built admin SPA's own JS assets (`public/admin/assets/*.js`) and lists `/admin` itself as a browsable "folder" in the media picker. Keep it scoped to a real subfolder.
+
+There is no live/contextual editing — content changes are edited via `/admin` and only show up after Tina writes the file and the site re-renders (dev: on next request; deployed: after the next build). This was tried and dropped: TinaCMS's Astro contextual-editing support (`@tinacms/astro/experimental`) noticeably lagged in the browser and only ever covered single-document collections (not `roadmap`/`socialLinks`, which are multi-file), so it wasn't worth the added SSR requirement — see git history if it needs revisiting. The site is fully static (`output: 'static'`, no adapter) as a result.
+
+`pnpm build` requires `PUBLIC_TINA_CLIENT_ID`/`TINA_TOKEN` (Tina Cloud credentials, see `.env.example`) since it validates against Tina Cloud. `pnpm build:local` builds without cloud credentials, for local-only testing.
+
+Known rough edge: on Windows, `@tinacms/cli`'s build command can crash on exit with a libuv assertion (`UV_HANDLE_CLOSING`) *after* printing "Complete!" — the build output in `dist/` is valid despite the non-zero exit code. Hasn't been confirmed whether this reproduces on Linux CI runners.
 
 ## Documentation
 

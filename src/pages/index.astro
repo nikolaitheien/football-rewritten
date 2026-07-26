@@ -1,11 +1,20 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import Hero from "../components/Hero.astro";
+import Roadmap from "../components/Roadmap.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+import YouTubeEmbed from "../components/YouTubeEmbed.astro";
+import Layout from "../layouts/Layout.astro";
+import { getHero, getYoutube, listRoadmap, listSocialLinks } from "../lib/data";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const hero = (await getHero()).data?.hero;
+const youtube = (await getYoutube()).data?.youtube;
+const roadmap = await listRoadmap();
+const socialLinks = await listSocialLinks();
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Football Rewritten">
+	<Hero data={hero} />
+	<YouTubeEmbed data={youtube} />
+	<Roadmap items={roadmap} />
+	<SocialLinks links={socialLinks} />
 </Layout>
