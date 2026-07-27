@@ -1,11 +1,14 @@
 {
-  "heading": "Latest Videos",
+  "primaryHeading": "Latest Videos",
   "primaryChannelName": "Football Rewritten",
+  "primaryChannelAvatar": "/uploads/rewrittentemplogo.png",
   "primaryChannelId": "UCxDZUul6Jkc4OrVhcsvTFOA",
   "primaryChannelUrl": "https://www.youtube.com/@footballrewrittengame",
+  "secondaryHeading": "Development Diary",
   "secondaryChannelName": "Geografifa",
-  "secondaryChannelUrl": "https://www.youtube.com/channel/UCAv6BKSKYopVNODaEROEcqA",
-  "playlistId": "PLlEcF1V39_PWyYvpjJsgUhZ4mgTlL6hyz",
-  "playlistUrl": "https://www.youtube.com/playlist?list=PLlEcF1V39_PWyYvpjJsgUhZ4mgTlL6hyz",
-  "playlistHeading": "Development Diary"
+  "secondaryChannelAvatar": "/uploads/channels4_profile.jpg",
+  "secondaryChannelId": "UCAv6BKSKYopVNODaEROEcqA",
+  "secondaryChannelUrl": "https://www.youtube.com/@Geografifa",
+  "secondaryPlaylistId": "PLlEcF1V39_PWyYvpjJsgUhZ4mgTlL6hyz",
+  "secondaryPlaylistUrl": "https://www.youtube.com/watch?v=FMt3zWTNnZg&list=PLlEcF1V39_PWyYvpjJsgUhZ4mgTlL6hyz"
 }

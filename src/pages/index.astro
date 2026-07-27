@@ -40,8 +40,12 @@ const features = await listFeatures();
 const gallery = await listGallery();
 const roadmap = await listRoadmap();
 const youtubeChannels = (await getYoutubeChannels()).data?.youtube;
-const videos = await fetchLatestVideos(youtubeChannels?.primaryChannelId);
-const playlistVideos = await fetchPlaylistVideos(youtubeChannels?.playlistId);
+const primaryVideos = youtubeChannels?.primaryPlaylistId
+	? await fetchPlaylistVideos(youtubeChannels.primaryPlaylistId)
+	: await fetchLatestVideos(youtubeChannels?.primaryChannelId);
+const secondaryVideos = youtubeChannels?.secondaryPlaylistId
+	? await fetchPlaylistVideos(youtubeChannels.secondaryPlaylistId)
+	: await fetchLatestVideos(youtubeChannels?.secondaryChannelId);
 const support = (await getSupport()).data?.support;
 const faq = await listFaq();
 const pricing = await listPricing();
@@ -66,7 +70,7 @@ const jsonLd = [
 	<Features items={features} />
 	<Gallery items={gallery} />
 	<Roadmap items={roadmap} />
-	<YouTubeLatest data={youtubeChannels} videos={videos} playlistVideos={playlistVideos} />
+	<YouTubeLatest data={youtubeChannels} primaryVideos={primaryVideos} secondaryVideos={secondaryVideos} />
 	<Pricing items={pricing} />
 	<FAQ items={faq} />
 	<Footer links={socialLinks} />

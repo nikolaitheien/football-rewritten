@@ -18,9 +18,9 @@ items
 
 {
 	items.length > 0 && (
-		<section id="gallery" class="mx-auto max-w-5xl px-6 py-16">
+		<section id="gallery" class="mx-auto max-w-site px-6 py-16">
 			<h2 class="mb-8 text-center text-2xl font-bold" data-reveal>
-				Screenshots
+				Gallery
 			</h2>
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{items.map((item) =>
@@ -94,6 +94,12 @@ items
 		</section>
 	)
 }
+
+<style>
+	#gallery-lightbox {
+		margin: auto;
+	}
+</style>
 
 <script>
 	interface GalleryImage {

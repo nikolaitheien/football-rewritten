@@ -26,7 +26,12 @@ async function fetchFeed(
   try {
     const res = await fetch(url);
     if (!res.ok) return [];
-    return parseFeed(await res.text()).slice(0, limit);
+    const videos = parseFeed(await res.text());
+    // Playlist feeds follow the playlist's own ordering (often oldest-added
+    // first), not upload recency — sort explicitly so "latest" is reliable
+    // for both channel and playlist feeds.
+    videos.sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
+    return videos.slice(0, limit);
   } catch {
     return [];
   }
@@ -34,7 +39,7 @@ async function fetchFeed(
 
 export function fetchLatestVideos(
   channelId: string | null | undefined,
-  limit = 6,
+  limit = 10,
 ): Promise<YoutubeFeedVideo[]> {
   if (!channelId) return Promise.resolve([]);
   return fetchFeed(feedUrl({ channelId }), limit);
@@ -42,7 +47,7 @@ export function fetchLatestVideos(
 
 export function fetchPlaylistVideos(
   playlistId: string | null | undefined,
-  limit = 6,
+  limit = 10,
 ): Promise<YoutubeFeedVideo[]> {
   if (!playlistId) return Promise.resolve([]);
   return fetchFeed(feedUrl({ playlistId }), limit);

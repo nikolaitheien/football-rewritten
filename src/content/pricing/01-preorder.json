@@ -1,12 +1,15 @@
 {
   "title": "Pre-Order Access",
-  "price": "£25",
+  "price": "£24.99",
   "priceSuffix": "/mo",
   "description": "Back development now on the \"Team Owner\" Patreon tier. Effectively a one-time pre-order — subscribe for a single month and you'll receive a Steam key when the game launches.",
   "features": [
     "Steam key at launch",
     "Private Discord access",
-    "Dev updates as they happen"
+    "Regular dev updates",
+    "Name in the game",
+    "Kit in the game",
+    "Sponsor in the game"
   ],
   "badge": "Available Now",
   "featured": true,

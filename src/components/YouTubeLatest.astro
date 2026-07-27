@@ -5,49 +5,44 @@ import VideoReel from "./VideoReel.astro";
 
 interface Props {
 	data?: CmsYoutubeChannels | null;
-	videos: YoutubeFeedVideo[];
-	playlistVideos: YoutubeFeedVideo[];
+	primaryVideos: YoutubeFeedVideo[];
+	secondaryVideos: YoutubeFeedVideo[];
 }
 
-const { data, videos, playlistVideos } = Astro.props;
+const { data, primaryVideos, secondaryVideos } = Astro.props;
 ---
 
 {
 	data && (
-		<section id="videos" class="mx-auto max-w-5xl px-6 py-16">
-			{data.heading && (
-				<h2 class="mb-8 text-center text-2xl font-bold" data-reveal>
-					{data.heading}
-				</h2>
-			)}
-			<div class="flex flex-col gap-10">
+		<section id="videos" class="mx-auto max-w-site px-6 py-16">
+			<div class="flex flex-col gap-12">
 				<VideoReel
-					reelId="reel-latest"
-					heading="Latest Videos"
-					videos={videos}
-					viewAllUrl={data.primaryChannelUrl}
-					viewAllLabel={`View all on ${data.primaryChannelName || "YouTube"}`}
+					reelId="reel-primary"
+					heading={data.primaryHeading || "Latest Videos"}
+					videos={primaryVideos}
+					viewAllUrl={data.primaryPlaylistUrl || data.primaryChannelUrl}
+					viewAllLabel={
+						data.primaryPlaylistUrl
+							? "Watch the full playlist"
+							: `View all on ${data.primaryChannelName || "YouTube"}`
+					}
+					channelName={data.primaryChannelName}
+					channelAvatar={data.primaryChannelAvatar}
 				/>
 				<VideoReel
-					reelId="reel-devdiary"
-					heading={data.playlistHeading || "Development Diary"}
-					videos={playlistVideos}
-					viewAllUrl={data.playlistUrl}
-					viewAllLabel="Watch the full playlist"
+					reelId="reel-secondary"
+					heading={data.secondaryHeading || "More Videos"}
+					videos={secondaryVideos}
+					viewAllUrl={data.secondaryPlaylistUrl || data.secondaryChannelUrl}
+					viewAllLabel={
+						data.secondaryPlaylistUrl
+							? "Watch the full playlist"
+							: `View all on ${data.secondaryChannelName || "YouTube"}`
+					}
+					channelName={data.secondaryChannelName}
+					channelAvatar={data.secondaryChannelAvatar}
 				/>
 			</div>
-			{data.secondaryChannelUrl && (
-				<div class="mt-8 text-center">
-					<a
-						href={data.secondaryChannelUrl}
-						target="_blank"
-						rel="noreferrer"
-						class="rounded-md border border-gray-700 px-4 py-2 text-sm transition-colors hover:border-gray-500"
-					>
-						Also check out {data.secondaryChannelName || "our other channel"}
-					</a>
-				</div>
-			)}
 		</section>
 	)
 }

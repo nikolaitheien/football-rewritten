@@ -1,9 +1,14 @@
 {
   "title": "Early Access",
-  "price": "£19.99",
+  "price": "£29.99",
   "priceSuffix": "one-time",
   "description": "Placeholder pricing for when the game reaches Steam Early Access.",
-  "features": ["Full Early Access build", "Future updates included"],
+  "features": [
+    "Full Early Access build",
+    "Private Discord access",
+    "Future updates included",
+    "Name in the game"
+  ],
   "badge": "Coming with Early Access",
   "featured": false,
   "icon": "steam",
