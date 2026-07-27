@@ -1,0 +1,6 @@
+{
+  "title": "Faster Season Simulation",
+  "description": "A full season used to take over 2.5 hours to simulate — that's already down to under an hour through ongoing optimisation of transfers, training, scouting, and finance calculations, with a sub-30-minute season as the target, all without cutting any simulated depth.",
+  "status": "in-development",
+  "order": 6
+}
