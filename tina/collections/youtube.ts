@@ -42,5 +42,24 @@ export const YoutubeCollection: Collection = {
       label: "Secondary Channel URL",
       description: "Plain outbound link — no feed needed.",
     },
+    {
+      type: "string",
+      name: "playlistId",
+      label: "Featured Playlist ID",
+      description:
+        "The PL... playlist ID (from a playlist URL's ?list= param). Used to fetch that playlist's videos via the public RSS feed at build time.",
+    },
+    {
+      type: "string",
+      name: "playlistUrl",
+      label: "Featured Playlist URL",
+      description: '"Watch the full playlist" link target.',
+    },
+    {
+      type: "string",
+      name: "playlistHeading",
+      label: "Featured Playlist Heading",
+      description: 'e.g. "Development Diary"',
+    },
   ],
 };
