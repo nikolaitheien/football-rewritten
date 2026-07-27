@@ -29,4 +29,15 @@
   --color-accent-800: var(--color-amber-800);
   --color-accent-900: var(--color-amber-900);
   --color-accent-950: var(--color-amber-950);
+
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
 }
