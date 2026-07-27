@@ -54,6 +54,13 @@ export async function listFaq() {
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
+export async function listPricing() {
+  const result = await client.queries.pricingConnection();
+  return (result.data.pricingConnection.edges ?? [])
+    .flatMap((edge) => (edge?.node ? [edge.node] : []))
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
 export type CmsHero = Awaited<ReturnType<typeof getHero>>["data"]["hero"];
 export type CmsTrailer = Awaited<
   ReturnType<typeof getTrailer>
@@ -70,3 +77,4 @@ export type CmsSocialLink = Awaited<ReturnType<typeof listSocialLinks>>[number];
 export type CmsGalleryItem = Awaited<ReturnType<typeof listGallery>>[number];
 export type CmsFeatureItem = Awaited<ReturnType<typeof listFeatures>>[number];
 export type CmsFaqItem = Awaited<ReturnType<typeof listFaq>>[number];
+export type CmsPricingItem = Awaited<ReturnType<typeof listPricing>>[number];
