@@ -30,7 +30,7 @@ import {
 	buildVideoObjectNode,
 	buildWebSiteNode,
 } from "../lib/json-ld";
-import { fetchLatestVideos } from "../lib/youtube";
+import { fetchLatestVideos, fetchPlaylistVideos } from "../lib/youtube";
 
 const hero = (await getHero()).data?.hero;
 const trailer = (await getTrailer()).data?.trailer;
@@ -40,6 +40,7 @@ const gallery = await listGallery();
 const roadmap = await listRoadmap();
 const youtubeChannels = (await getYoutubeChannels()).data?.youtube;
 const videos = await fetchLatestVideos(youtubeChannels?.primaryChannelId);
+const playlistVideos = await fetchPlaylistVideos(youtubeChannels?.playlistId);
 const support = (await getSupport()).data?.support;
 const faq = await listFaq();
 const socialLinks = await listSocialLinks();
@@ -63,7 +64,7 @@ const jsonLd = [
 	<Features items={features} />
 	<Gallery items={gallery} />
 	<Roadmap items={roadmap} />
-	<YouTubeLatest data={youtubeChannels} videos={videos} />
+	<YouTubeLatest data={youtubeChannels} videos={videos} playlistVideos={playlistVideos} />
 	<Pricing />
 	<FAQ items={faq} />
 	<SocialLinks links={socialLinks} />

@@ -1,0 +1,99 @@
+---
+import { Icon } from "astro-icon/components";
+import type { YoutubeFeedVideo } from "../lib/youtube";
+
+interface Props {
+	reelId: string;
+	heading: string;
+	videos: YoutubeFeedVideo[];
+	viewAllUrl?: string | null;
+	viewAllLabel?: string | null;
+}
+
+const { reelId, heading, videos, viewAllUrl, viewAllLabel } = Astro.props;
+---
+
+{
+	videos.length > 0 && (
+		<div data-reveal>
+			<div class="mb-4 flex items-center justify-between">
+				<h3 class="text-lg font-semibold">{heading}</h3>
+				<div class="flex gap-2">
+					<button
+						type="button"
+						data-reel-prev={reelId}
+						class="rounded-full border border-gray-700 p-2 transition-colors hover:border-gray-500"
+						aria-label={`Scroll ${heading} left`}
+					>
+						<Icon name="tabler:chevron-left" class="h-4 w-4" />
+					</button>
+					<button
+						type="button"
+						data-reel-next={reelId}
+						class="rounded-full border border-gray-700 p-2 transition-colors hover:border-gray-500"
+						aria-label={`Scroll ${heading} right`}
+					>
+						<Icon name="tabler:chevron-right" class="h-4 w-4" />
+					</button>
+				</div>
+			</div>
+			<div id={reelId} data-reel class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
+				{videos.map((video) => (
+					<a
+						href={`https://www.youtube.com/watch?v=${video.id}`}
+						target="_blank"
+						rel="noreferrer"
+						class="group w-64 shrink-0 snap-start"
+					>
+						<img
+							src={video.thumbnailUrl}
+							alt=""
+							class="aspect-video w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-105"
+						/>
+						<p class="mt-2 text-sm font-medium group-hover:text-brand-400">{video.title}</p>
+					</a>
+				))}
+			</div>
+			{viewAllUrl && (
+				<a
+					href={viewAllUrl}
+					target="_blank"
+					rel="noreferrer"
+					class="mt-4 inline-block rounded-md border border-gray-700 px-4 py-2 text-sm transition-colors hover:border-gray-500"
+				>
+					{viewAllLabel}
+				</a>
+			)}
+		</div>
+	)
+}
+
+<script>
+	function initReels() {
+		const prevButtons = document.querySelectorAll<HTMLButtonElement>("[data-reel-prev]");
+		const nextButtons = document.querySelectorAll<HTMLButtonElement>("[data-reel-next]");
+
+		function scrollReel(id: string, direction: 1 | -1) {
+			const reel = document.getElementById(id);
+			if (!reel) return;
+			const card = reel.querySelector<HTMLElement>(":scope > *");
+			const distance = (card?.offsetWidth ?? 256) + 16;
+			reel.scrollBy({ left: distance * direction, behavior: "smooth" });
+		}
+
+		for (const button of prevButtons) {
+			const id = button.dataset.reelPrev;
+			if (id) button.addEventListener("click", () => scrollReel(id, -1));
+		}
+		for (const button of nextButtons) {
+			const id = button.dataset.reelNext;
+			if (id) button.addEventListener("click", () => scrollReel(id, 1));
+		}
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initReels);
+	} else {
+		initReels();
+	}
+</script>
