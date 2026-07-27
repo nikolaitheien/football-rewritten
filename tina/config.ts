@@ -4,6 +4,7 @@ import { FaqCollection } from "./collections/faq";
 import { FeaturesCollection } from "./collections/features";
 import { GalleryCollection } from "./collections/gallery";
 import { HeroCollection } from "./collections/hero";
+import { PricingCollection } from "./collections/pricing";
 import { RoadmapCollection } from "./collections/roadmap";
 import { SocialLinksCollection } from "./collections/social-links";
 import { SupportCollection } from "./collections/support";
@@ -41,6 +42,7 @@ export default defineConfig({
       GalleryCollection,
       RoadmapCollection,
       YoutubeCollection,
+      PricingCollection,
       SupportCollection,
       FaqCollection,
       SocialLinksCollection,

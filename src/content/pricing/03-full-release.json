@@ -1,0 +1,13 @@
+{
+  "title": "Full Release",
+  "price": "£24.99",
+  "priceSuffix": "one-time",
+  "description": "Placeholder pricing for the full 1.0 release on Steam.",
+  "features": ["Full 1.0 release", "All Early Access updates included"],
+  "badge": "Available on Steam at launch",
+  "featured": false,
+  "icon": "steam",
+  "ctaLabel": "",
+  "ctaUrl": "",
+  "order": 3
+}
