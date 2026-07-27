@@ -1,0 +1,48 @@
+---
+const navLinks = [
+	{ label: "Features", href: "#features" },
+	{ label: "Gallery", href: "#gallery" },
+	{ label: "Roadmap", href: "#roadmap" },
+	{ label: "Videos", href: "#videos" },
+	{ label: "Pricing", href: "#pricing" },
+	{ label: "FAQ", href: "#faq" },
+];
+---
+
+<div data-nav-sentinel class="h-px w-full"></div>
+<header
+	data-site-nav
+	class="sticky top-0 z-50 border-b border-transparent bg-black/80 backdrop-blur transition-[border-color,box-shadow] duration-200"
+>
+	<div class="mx-auto flex max-w-site items-center justify-between px-6 py-4">
+		<a href="#hero" class="flex items-center gap-2">
+			<img src="/apple-touch-icon.png" alt="Football Rewritten" class="h-8 w-8 rounded-md" />
+			<span class="font-display text-lg font-bold">Football Rewritten</span>
+		</a>
+		<nav class="hidden gap-6 sm:flex">
+			{navLinks.map((link) => (
+				<a href={link.href} class="text-sm text-gray-400 transition-colors hover:text-brand-400">
+					{link.label}
+				</a>
+			))}
+		</nav>
+	</div>
+</header>
+
+<script>
+	const header = document.querySelector<HTMLElement>("[data-site-nav]");
+	const sentinel = document.querySelector<HTMLElement>("[data-nav-sentinel]");
+
+	if (header && sentinel) {
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				header.classList.toggle("border-gray-800", !entry.isIntersecting);
+				header.classList.toggle("border-transparent", entry.isIntersecting);
+				header.classList.toggle("shadow-lg", !entry.isIntersecting);
+				header.classList.toggle("shadow-black/30", !entry.isIntersecting);
+			},
+			{ threshold: 0 },
+		);
+		observer.observe(sentinel);
+	}
+</script>

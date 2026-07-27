@@ -4,6 +4,7 @@ import "@fontsource/space-grotesk/700.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/600.css";
 import "../styles/globals.css";
+import Nav from "../components/Nav.astro";
 
 interface Props {
 	title?: string;
@@ -42,6 +43,7 @@ const {
 		}
 	</head>
 	<body class="bg-black text-white font-sans">
+		<Nav />
 		<slot />
 		<script src="../scripts/reveal.ts"></script>
 	</body>
