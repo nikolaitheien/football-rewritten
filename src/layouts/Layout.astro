@@ -4,11 +4,13 @@ import "../styles/globals.css";
 interface Props {
 	title?: string;
 	description?: string;
+	jsonLd?: Record<string, unknown>[];
 }
 
 const {
 	title = "Football Rewritten",
 	description = "A football management game rebuilt from the ground up.",
+	jsonLd = [],
 } = Astro.props;
 ---
 
@@ -22,6 +24,15 @@ const {
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<title>{title}</title>
+		{
+			jsonLd.length > 0 && (
+				<script
+					type="application/ld+json"
+					set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": jsonLd })}
+					is:inline
+				/>
+			)
+		}
 	</head>
 	<body class="bg-black text-white">
 		<slot />
