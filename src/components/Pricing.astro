@@ -1,12 +1,76 @@
 ---
+import { Icon } from "astro-icon/components";
+import type { CmsPricingItem } from "../lib/data";
+
+interface Props {
+	items: CmsPricingItem[];
+}
+
+const { items } = Astro.props;
+
+const iconNames: Record<string, string> = {
+	patreon: "tabler:brand-patreon",
+	steam: "tabler:brand-steam",
+};
 ---
 
-<section id="pricing" class="mx-auto max-w-3xl px-6 py-16 text-center">
-	<h2 class="mb-4 text-2xl font-bold">Pricing</h2>
-	<p class="text-gray-400">
-		Pricing and editions will be announced when Football Rewritten launches on Steam.
-	</p>
-	<a href="#hero" class="mt-6 inline-block text-sm text-brand-400 hover:text-brand-300">
-		Wishlist now to be notified
-	</a>
-</section>
+{
+	items.length > 0 && (
+		<section id="pricing" class="mx-auto max-w-5xl px-6 py-16">
+			<h2 class="mb-8 text-center text-2xl font-bold" data-reveal>
+				Pricing
+			</h2>
+			<div class="grid gap-6 sm:grid-cols-3">
+				{items.map((item) => (
+					<div
+						class={`flex flex-col rounded-lg border p-6 transition-all hover:-translate-y-1 ${
+							item.featured
+								? "border-brand-400 bg-brand-500/5 shadow-lg shadow-brand-500/10"
+								: "border-gray-700 hover:border-gray-500"
+						}`}
+						data-reveal
+					>
+						<div class="flex items-center justify-between">
+							{item.icon && item.icon !== "none" && (
+								<Icon name={iconNames[item.icon] ?? "tabler:currency-pound"} class="h-8 w-8 text-brand-400" />
+							)}
+							{item.badge && (
+								<span class="rounded-full bg-gray-800 px-3 py-1 text-xs text-gray-300">{item.badge}</span>
+							)}
+						</div>
+						<h3 class="mt-4 text-lg font-semibold">{item.title}</h3>
+						<p class="mt-2 text-3xl font-bold">
+							{item.price}
+							{item.priceSuffix && (
+								<span class="text-sm font-normal text-gray-400"> {item.priceSuffix}</span>
+							)}
+						</p>
+						{item.description && <p class="mt-3 text-sm text-gray-400">{item.description}</p>}
+						{item.features && item.features.length > 0 && (
+							<ul class="mt-4 flex flex-col gap-2 text-sm text-gray-300">
+								{item.features.map((feature) => (
+									<li class="flex items-center gap-2">
+										<Icon name="tabler:check" class="h-4 w-4 shrink-0 text-brand-400" />
+										{feature}
+									</li>
+								))}
+							</ul>
+						)}
+						{item.ctaUrl && (
+							<div class="mt-6">
+								<a
+									href={item.ctaUrl}
+									target="_blank"
+									rel="noreferrer"
+									class="block rounded-md bg-brand-500 px-4 py-2 text-center font-semibold text-black transition-colors hover:bg-brand-400"
+								>
+									{item.ctaLabel || "Learn more"}
+								</a>
+							</div>
+						)}
+					</div>
+				))}
+			</div>
+		</section>
+	)
+}

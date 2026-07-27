@@ -19,6 +19,7 @@ import {
 	listFaq,
 	listFeatures,
 	listGallery,
+	listPricing,
 	listRoadmap,
 	listSocialLinks,
 } from "../lib/data";
@@ -43,6 +44,7 @@ const videos = await fetchLatestVideos(youtubeChannels?.primaryChannelId);
 const playlistVideos = await fetchPlaylistVideos(youtubeChannels?.playlistId);
 const support = (await getSupport()).data?.support;
 const faq = await listFaq();
+const pricing = await listPricing();
 const socialLinks = await listSocialLinks();
 
 const videoObjectNode = trailer ? buildVideoObjectNode(trailer) : null;
@@ -65,7 +67,7 @@ const jsonLd = [
 	<Gallery items={gallery} />
 	<Roadmap items={roadmap} />
 	<YouTubeLatest data={youtubeChannels} videos={videos} playlistVideos={playlistVideos} />
-	<Pricing />
+	<Pricing items={pricing} />
 	<FAQ items={faq} />
 	<SocialLinks links={socialLinks} />
 </Layout>
