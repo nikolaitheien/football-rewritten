@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components";
 import type { CmsGalleryItem } from "../lib/data";
 
 interface Props {
@@ -6,26 +7,153 @@ interface Props {
 }
 
 const { items } = Astro.props;
+
+const imageIndexByItem = new Map<CmsGalleryItem, number>();
+items
+	.filter((item) => item.image)
+	.forEach((item, index) => {
+		imageIndexByItem.set(item, index);
+	});
 ---
 
 {
 	items.length > 0 && (
 		<section id="gallery" class="mx-auto max-w-5xl px-6 py-16">
-			<h2 class="mb-8 text-center text-2xl font-bold">Screenshots</h2>
+			<h2 class="mb-8 text-center text-2xl font-bold" data-reveal>
+				Screenshots
+			</h2>
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{items.map((item) =>
 					item.image ? (
-						<figure>
-							<img src={item.image} alt={item.alt} class="aspect-video w-full rounded-lg object-cover" />
-							{item.caption && <figcaption class="mt-2 text-sm text-gray-400">{item.caption}</figcaption>}
-						</figure>
+						<button
+							type="button"
+							class="group relative overflow-hidden rounded-lg"
+							data-gallery-trigger
+							data-index={imageIndexByItem.get(item)}
+							data-reveal
+						>
+							<img
+								src={item.image}
+								alt={item.alt}
+								class="aspect-video w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-105"
+							/>
+							<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
+								<Icon name="tabler:zoom-in" class="h-8 w-8 text-white" />
+							</span>
+							{item.caption && <span class="sr-only">{item.caption}</span>}
+						</button>
 					) : (
-						<div class="flex aspect-video w-full items-center justify-center rounded-lg border border-dashed border-gray-700 text-sm text-gray-500">
+						<div
+							class="flex aspect-video w-full items-center justify-center rounded-lg border border-dashed border-gray-700 text-sm text-gray-500"
+							data-reveal
+						>
 							{item.caption || "Coming soon"}
 						</div>
 					),
 				)}
 			</div>
+
+			<dialog
+				id="gallery-lightbox"
+				class="max-w-3xl rounded-lg bg-zinc-900 p-0 backdrop:bg-black/80"
+			>
+				<div class="relative">
+					<button
+						type="button"
+						data-gallery-close
+						class="absolute right-3 top-3 rounded-full bg-black/60 p-2 text-white transition-colors hover:bg-black/80"
+						aria-label="Close"
+					>
+						<Icon name="tabler:x" class="h-5 w-5" />
+					</button>
+					<button
+						type="button"
+						data-gallery-prev
+						class="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2 text-white transition-colors hover:bg-black/80"
+						aria-label="Previous image"
+					>
+						<Icon name="tabler:chevron-left" class="h-5 w-5" />
+					</button>
+					<button
+						type="button"
+						data-gallery-next
+						class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2 text-white transition-colors hover:bg-black/80"
+						aria-label="Next image"
+					>
+						<Icon name="tabler:chevron-right" class="h-5 w-5" />
+					</button>
+					<img
+						data-gallery-image
+						src=""
+						alt=""
+						class="max-h-[80vh] w-full rounded-lg object-contain"
+					/>
+					<p data-gallery-caption class="p-4 text-sm text-gray-400" />
+				</div>
+			</dialog>
 		</section>
 	)
 }
+
+<script>
+	interface GalleryImage {
+		src: string;
+		alt: string;
+		caption: string;
+	}
+
+	function initGalleryLightbox() {
+		const dialog = document.querySelector<HTMLDialogElement>("#gallery-lightbox");
+		const triggers = document.querySelectorAll<HTMLButtonElement>("[data-gallery-trigger]");
+		if (!dialog || triggers.length === 0) return;
+
+		const images: GalleryImage[] = Array.from(triggers).map((trigger) => {
+			const img = trigger.querySelector("img");
+			return {
+				src: img?.getAttribute("src") ?? "",
+				alt: img?.getAttribute("alt") ?? "",
+				caption: trigger.querySelector(".sr-only")?.textContent ?? "",
+			};
+		});
+
+		const imageEl = dialog.querySelector<HTMLImageElement>("[data-gallery-image]");
+		const captionEl = dialog.querySelector<HTMLParagraphElement>("[data-gallery-caption]");
+		let currentIndex = 0;
+
+		function show(index: number) {
+			currentIndex = (index + images.length) % images.length;
+			const image = images[currentIndex];
+			if (imageEl) {
+				imageEl.src = image.src;
+				imageEl.alt = image.alt;
+			}
+			if (captionEl) captionEl.textContent = image.caption;
+		}
+
+		for (const trigger of triggers) {
+			trigger.addEventListener("click", () => {
+				show(Number(trigger.dataset.index));
+				dialog.showModal();
+			});
+		}
+
+		dialog.querySelector("[data-gallery-close]")?.addEventListener("click", () => dialog.close());
+		dialog.querySelector("[data-gallery-prev]")?.addEventListener("click", () => show(currentIndex - 1));
+		dialog.querySelector("[data-gallery-next]")?.addEventListener("click", () => show(currentIndex + 1));
+
+		dialog.addEventListener("click", (event) => {
+			if (event.target === dialog) dialog.close();
+		});
+
+		dialog.addEventListener("keydown", (event) => {
+			if (event.key === "ArrowLeft") show(currentIndex - 1);
+			if (event.key === "ArrowRight") show(currentIndex + 1);
+		});
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initGalleryLightbox);
+	} else {
+		initGalleryLightbox();
+	}
+</script>
