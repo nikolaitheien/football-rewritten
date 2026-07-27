@@ -1,31 +1,44 @@
 ---
-import type { CmsHero } from "../lib/data";
+import { Icon } from "astro-icon/components";
+import type { CmsHero, CmsSupport } from "../lib/data";
 
 interface Props {
 	data?: CmsHero | null;
+	support?: CmsSupport | null;
 }
 
-const { data } = Astro.props;
+const { data, support } = Astro.props;
 ---
 
 {
 	data && (
 		<section id="hero" class="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 py-24 text-center">
 			<h1 class="text-4xl font-bold sm:text-6xl" data-reveal>{data.heading}</h1>
-			{data.subheading && <p class="text-lg text-gray-400">{data.subheading}</p>}
-			{data.ctaUrl ? (
-				<a
-					href={data.ctaUrl}
-					class="rounded-md bg-brand-500 px-6 py-3 font-semibold text-black transition-colors hover:bg-brand-400"
-				>
-					{data.ctaLabel || "Wishlist Now"}
-				</a>
-			) : (
-				<span class="flex items-center gap-2 rounded-md bg-zinc-800 px-6 py-3 font-semibold text-zinc-400">
-					{data.ctaLabel || "Wishlist"}
-					<span class="text-accent-400">— Coming Soon</span>
-				</span>
+			{data.subheading && (
+				<p class="text-lg text-gray-400" data-reveal>
+					{data.subheading}
+				</p>
 			)}
+			<div class="flex flex-col gap-4 sm:flex-row" data-reveal>
+				<a
+					href={data.ctaUrl || "#"}
+					class="flex items-center justify-center gap-2 rounded-md bg-brand-500 px-6 py-3 font-semibold text-black transition-all hover:scale-105 hover:bg-brand-400"
+				>
+					<Icon name="tabler:brand-steam" class="h-5 w-5" />
+					{data.ctaLabel || "Wishlist on Steam"}
+				</a>
+				{support?.patreonUrl && (
+					<a
+						href={support.patreonUrl}
+						target="_blank"
+						rel="noreferrer"
+						class="flex items-center justify-center gap-2 rounded-md border border-gray-700 px-6 py-3 font-semibold transition-all hover:scale-105 hover:border-brand-400 hover:text-brand-400"
+					>
+						<Icon name="tabler:brand-patreon" class="h-5 w-5" />
+						Support on Patreon
+					</a>
+				)}
+			</div>
 		</section>
 	)
 }

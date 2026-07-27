@@ -23,7 +23,7 @@ export const HeroCollection: Collection = {
       name: "ctaUrl",
       label: "Steam Wishlist URL",
       description:
-        "Leave blank to show a 'Coming Soon' badge instead of a link.",
+        "Leave blank to link to '#' as a placeholder until the Steam page exists.",
     },
     { type: "image", name: "heroImage", label: "Hero Image" },
   ],
