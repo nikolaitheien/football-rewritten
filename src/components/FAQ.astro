@@ -1,27 +1,72 @@
 ---
+import { Icon } from "astro-icon/components";
 import type { CmsFaqItem } from "../lib/data";
 
 interface Props {
-  items: CmsFaqItem[];
+	items: CmsFaqItem[];
 }
 
 const { items } = Astro.props;
 ---
 
 {
-  items.length > 0 && (
-    <section id="faq" class="mx-auto max-w-3xl px-6 py-16">
-      <h2 class="mb-8 text-center text-2xl font-bold">Frequently Asked Questions</h2>
-      <div class="flex flex-col gap-3">
-        {items.map((item) => (
-          <details class="group rounded-lg border border-gray-700 p-4">
-            <summary class="cursor-pointer list-none font-semibold marker:content-none">
-              {item.question}
-            </summary>
-            <p class="mt-2 text-sm text-gray-400">{item.answer}</p>
-          </details>
-        ))}
-      </div>
-    </section>
-  )
+	items.length > 0 && (
+		<section id="faq" class="mx-auto max-w-3xl px-6 py-16">
+			<h2 class="mb-8 text-center text-2xl font-bold" data-reveal>
+				Frequently Asked Questions
+			</h2>
+			<div class="flex flex-col gap-3" data-faq-group>
+				{items.map((item) => (
+					<div class="rounded-lg border border-gray-700" data-reveal>
+						<button
+							type="button"
+							class="flex w-full items-center justify-between gap-4 p-4 text-left font-semibold"
+							aria-expanded="false"
+							data-faq-trigger
+						>
+							{item.question}
+							<Icon name="tabler:chevron-down" class="h-5 w-5 shrink-0 transition-transform" data-faq-icon />
+						</button>
+						<div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out" data-faq-panel>
+							<div class="overflow-hidden">
+								<p class="px-4 pb-4 text-sm text-gray-400">{item.answer}</p>
+							</div>
+						</div>
+					</div>
+				))}
+			</div>
+		</section>
+	)
 }
+
+<script>
+	function initFaqAccordion() {
+		const groups = document.querySelectorAll<HTMLElement>("[data-faq-group]");
+		for (const group of groups) {
+			const triggers = group.querySelectorAll<HTMLButtonElement>("[data-faq-trigger]");
+			for (const trigger of triggers) {
+				trigger.addEventListener("click", () => {
+					const isOpen = trigger.getAttribute("aria-expanded") === "true";
+					for (const other of triggers) {
+						other.setAttribute("aria-expanded", "false");
+						other.nextElementSibling?.classList.remove("grid-rows-[1fr]");
+						other.nextElementSibling?.classList.add("grid-rows-[0fr]");
+						other.querySelector("[data-faq-icon]")?.classList.remove("rotate-180");
+					}
+					if (!isOpen) {
+						trigger.setAttribute("aria-expanded", "true");
+						trigger.nextElementSibling?.classList.remove("grid-rows-[0fr]");
+						trigger.nextElementSibling?.classList.add("grid-rows-[1fr]");
+						trigger.querySelector("[data-faq-icon]")?.classList.add("rotate-180");
+					}
+				});
+			}
+		}
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initFaqAccordion);
+	} else {
+		initFaqAccordion();
+	}
+</script>
