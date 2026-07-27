@@ -19,5 +19,34 @@ const socialLinks = defineCollection({
 const youtube = defineCollection({
   loader: glob({ pattern: "**/*.json", base: "src/content/youtube" }),
 });
+const trailer = defineCollection({
+  loader: glob({ pattern: "**/*.json", base: "src/content/trailer" }),
+});
+const about = defineCollection({
+  loader: glob({ pattern: "**/*.json", base: "src/content/about" }),
+});
+const features = defineCollection({
+  loader: glob({ pattern: "**/*.json", base: "src/content/features" }),
+});
+const gallery = defineCollection({
+  loader: glob({ pattern: "**/*.json", base: "src/content/gallery" }),
+});
+const support = defineCollection({
+  loader: glob({ pattern: "**/*.json", base: "src/content/support" }),
+});
+const faq = defineCollection({
+  loader: glob({ pattern: "**/*.json", base: "src/content/faq" }),
+});
 
-export const collections = { hero, roadmap, socialLinks, youtube };
+export const collections = {
+  hero,
+  roadmap,
+  socialLinks,
+  youtube,
+  trailer,
+  about,
+  features,
+  gallery,
+  support,
+  faq,
+};

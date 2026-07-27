@@ -1,0 +1,29 @@
+---
+import type { CmsSupport } from "../lib/data";
+
+interface Props {
+	data?: CmsSupport | null;
+}
+
+const { data } = Astro.props;
+---
+
+{
+	data && (
+		<section id="support" class="mx-auto max-w-3xl px-6 py-16 text-center">
+			{data.heading && <h2 class="mb-4 text-2xl font-bold">{data.heading}</h2>}
+			{data.description && <p class="text-gray-400">{data.description}</p>}
+			{data.patreonUrl && (
+				<a
+					href={data.patreonUrl}
+					target="_blank"
+					rel="noreferrer"
+					class="mt-6 inline-block rounded-md bg-brand-500 px-6 py-3 font-semibold text-black transition-colors hover:bg-brand-400"
+				>
+					Support on Patreon
+				</a>
+			)}
+			{data.discordNote && <p class="mt-3 text-sm text-gray-500">{data.discordNote}</p>}
+		</section>
+	)
+}

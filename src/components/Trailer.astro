@@ -1,0 +1,29 @@
+---
+import type { CmsTrailer } from "../lib/data";
+
+interface Props {
+	data?: CmsTrailer | null;
+}
+
+const { data } = Astro.props;
+---
+
+{
+	data?.videoUrl && (
+		<section id="trailer" class="mx-auto max-w-3xl px-6 py-16">
+			{data.heading && <h2 class="mb-8 text-center text-2xl font-bold">{data.heading}</h2>}
+			<video
+				class="w-full rounded-lg"
+				autoplay
+				muted
+				loop
+				playsinline
+				preload="metadata"
+				poster={data.posterImage ?? undefined}
+			>
+				<source src={data.videoUrl} type="video/mp4" />
+			</video>
+			{data.caption && <p class="mt-3 text-center text-sm text-gray-400">{data.caption}</p>}
+		</section>
+	)
+}

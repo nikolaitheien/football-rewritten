@@ -8,7 +8,6 @@ export const HeroCollection: Collection = {
   ui: {
     global: true,
     allowedActions: { create: false, delete: false },
-    router: () => "/",
   },
   fields: [
     { type: "string", name: "heading", label: "Heading", required: true },
@@ -18,8 +17,14 @@ export const HeroCollection: Collection = {
       label: "Subheading",
       ui: { component: "textarea" },
     },
-    { type: "string", name: "ctaLabel", label: "Call to Action Label" },
-    { type: "string", name: "ctaUrl", label: "Call to Action URL" },
+    { type: "string", name: "ctaLabel", label: "Steam Wishlist Label" },
+    {
+      type: "string",
+      name: "ctaUrl",
+      label: "Steam Wishlist URL",
+      description:
+        "Leave blank to show a 'Coming Soon' badge instead of a link.",
+    },
     { type: "image", name: "heroImage", label: "Hero Image" },
   ],
 };

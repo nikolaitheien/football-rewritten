@@ -1,0 +1,60 @@
+---
+import type { CmsYoutubeChannels } from "../lib/data";
+import type { YoutubeFeedVideo } from "../lib/youtube";
+
+interface Props {
+	data?: CmsYoutubeChannels | null;
+	videos: YoutubeFeedVideo[];
+}
+
+const { data, videos } = Astro.props;
+---
+
+{
+	data && (
+		<section id="videos" class="mx-auto max-w-5xl px-6 py-16">
+			{data.heading && <h2 class="mb-8 text-center text-2xl font-bold">{data.heading}</h2>}
+			{videos.length > 0 && (
+				<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					{videos.map((video) => (
+						<a
+							href={`https://www.youtube.com/watch?v=${video.id}`}
+							target="_blank"
+							rel="noreferrer"
+							class="group"
+						>
+							<img
+								src={video.thumbnailUrl}
+								alt=""
+								class="aspect-video w-full rounded-lg object-cover"
+							/>
+							<p class="mt-2 text-sm font-medium group-hover:text-brand-400">{video.title}</p>
+						</a>
+					))}
+				</div>
+			)}
+			<div class="mt-8 flex flex-wrap justify-center gap-4">
+				{data.primaryChannelUrl && (
+					<a
+						href={data.primaryChannelUrl}
+						target="_blank"
+						rel="noreferrer"
+						class="rounded-md border border-gray-700 px-4 py-2 text-sm transition-colors hover:border-gray-500"
+					>
+						View all on {data.primaryChannelName || "YouTube"}
+					</a>
+				)}
+				{data.secondaryChannelUrl && (
+					<a
+						href={data.secondaryChannelUrl}
+						target="_blank"
+						rel="noreferrer"
+						class="rounded-md border border-gray-700 px-4 py-2 text-sm transition-colors hover:border-gray-500"
+					>
+						Also check out {data.secondaryChannelName || "our other channel"}
+					</a>
+				)}
+			</div>
+		</section>
+	)
+}

@@ -10,16 +10,21 @@ const { data } = Astro.props;
 
 {
 	data && (
-		<section class="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 py-24 text-center">
+		<section id="hero" class="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 py-24 text-center">
 			<h1 class="text-4xl font-bold sm:text-6xl">{data.heading}</h1>
 			{data.subheading && <p class="text-lg text-gray-400">{data.subheading}</p>}
-			{data.ctaLabel && data.ctaUrl && (
+			{data.ctaUrl ? (
 				<a
 					href={data.ctaUrl}
-					class="rounded-md bg-white px-6 py-3 font-semibold text-black transition-opacity hover:opacity-90"
+					class="rounded-md bg-brand-500 px-6 py-3 font-semibold text-black transition-colors hover:bg-brand-400"
 				>
-					{data.ctaLabel}
+					{data.ctaLabel || "Wishlist Now"}
 				</a>
+			) : (
+				<span class="flex items-center gap-2 rounded-md bg-zinc-800 px-6 py-3 font-semibold text-zinc-400">
+					{data.ctaLabel || "Wishlist"}
+					<span class="text-accent-400">— Coming Soon</span>
+				</span>
 			)}
 		</section>
 	)

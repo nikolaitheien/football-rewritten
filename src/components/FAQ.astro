@@ -1,0 +1,41 @@
+---
+import type { CmsFaqItem } from "../lib/data";
+
+interface Props {
+  items: CmsFaqItem[];
+}
+
+const { items } = Astro.props;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.answer,
+    },
+  })),
+};
+---
+
+{
+  items.length > 0 && (
+    <section id="faq" class="mx-auto max-w-3xl px-6 py-16">
+      <h2 class="mb-8 text-center text-2xl font-bold">Frequently Asked Questions</h2>
+      <div class="flex flex-col gap-3">
+        {items.map((item) => (
+          <details class="group rounded-lg border border-gray-700 p-4">
+            <summary class="cursor-pointer list-none font-semibold marker:content-none">
+              {item.question}
+            </summary>
+            <p class="mt-2 text-sm text-gray-400">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+    </section>
+  )
+}

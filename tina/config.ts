@@ -1,7 +1,13 @@
 import { defineConfig } from "tinacms";
+import { AboutCollection } from "./collections/about";
+import { FaqCollection } from "./collections/faq";
+import { FeaturesCollection } from "./collections/features";
+import { GalleryCollection } from "./collections/gallery";
 import { HeroCollection } from "./collections/hero";
 import { RoadmapCollection } from "./collections/roadmap";
 import { SocialLinksCollection } from "./collections/social-links";
+import { SupportCollection } from "./collections/support";
+import { TrailerCollection } from "./collections/trailer";
 import { YoutubeCollection } from "./collections/youtube";
 
 const branch =
@@ -29,9 +35,15 @@ export default defineConfig({
   schema: {
     collections: [
       HeroCollection,
+      TrailerCollection,
+      AboutCollection,
+      FeaturesCollection,
+      GalleryCollection,
       RoadmapCollection,
-      SocialLinksCollection,
       YoutubeCollection,
+      SupportCollection,
+      FaqCollection,
+      SocialLinksCollection,
     ],
   },
 });

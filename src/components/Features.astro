@@ -1,0 +1,47 @@
+---
+import type { CmsFeatureItem } from "../lib/data";
+
+interface Props {
+	items: CmsFeatureItem[];
+}
+
+const { items } = Astro.props;
+
+const groups: { status: string; label: string }[] = [
+	{ status: "available", label: "Available Now" },
+	{ status: "in-development", label: "In Development" },
+	{ status: "planned", label: "Planned" },
+];
+---
+
+{
+	items.length > 0 && (
+		<section id="features" class="mx-auto max-w-5xl px-6 py-16">
+			<h2 class="mb-8 text-center text-2xl font-bold">Features</h2>
+			<div class="flex flex-col gap-10">
+				{groups.map(({ status, label }) => {
+					const groupItems = items.filter((item) => item.status === status);
+					return (
+						groupItems.length > 0 && (
+							<div>
+								<h3 class="mb-4 text-sm font-semibold uppercase tracking-wide text-accent-400">
+									{label}
+								</h3>
+								<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+									{groupItems.map((item) => (
+										<div class="rounded-lg border border-gray-700 p-4">
+											<p class="font-semibold">{item.title}</p>
+											{item.description && (
+												<p class="mt-1 text-sm text-gray-400">{item.description}</p>
+											)}
+										</div>
+									))}
+								</div>
+							</div>
+						)
+					);
+				})}
+			</div>
+		</section>
+	)
+}

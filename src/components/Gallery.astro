@@ -1,0 +1,31 @@
+---
+import type { CmsGalleryItem } from "../lib/data";
+
+interface Props {
+	items: CmsGalleryItem[];
+}
+
+const { items } = Astro.props;
+---
+
+{
+	items.length > 0 && (
+		<section id="gallery" class="mx-auto max-w-5xl px-6 py-16">
+			<h2 class="mb-8 text-center text-2xl font-bold">Screenshots</h2>
+			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{items.map((item) =>
+					item.image ? (
+						<figure>
+							<img src={item.image} alt={item.alt} class="aspect-video w-full rounded-lg object-cover" />
+							{item.caption && <figcaption class="mt-2 text-sm text-gray-400">{item.caption}</figcaption>}
+						</figure>
+					) : (
+						<div class="flex aspect-video w-full items-center justify-center rounded-lg border border-dashed border-gray-700 text-sm text-gray-500">
+							{item.caption || "Coming soon"}
+						</div>
+					),
+				)}
+			</div>
+		</section>
+	)
+}
