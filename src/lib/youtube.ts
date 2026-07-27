@@ -1,6 +1,6 @@
 /**
- * Build-time fetch of a YouTube channel's public RSS feed. No API key,
- * runs server-side during `astro build` (no CORS). Not a Tina query.
+ * Build-time fetch of a YouTube channel or playlist's public RSS feed. No API
+ * key, runs server-side during `astro build` (no CORS). Not a Tina query.
  */
 export interface YoutubeFeedVideo {
   id: string;
@@ -9,21 +9,43 @@ export interface YoutubeFeedVideo {
   thumbnailUrl: string;
 }
 
-const feedUrl = (channelId: string) =>
-  `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`;
+function feedUrl(
+  param: { channelId: string } | { playlistId: string },
+): string {
+  const query =
+    "channelId" in param
+      ? `channel_id=${encodeURIComponent(param.channelId)}`
+      : `playlist_id=${encodeURIComponent(param.playlistId)}`;
+  return `https://www.youtube.com/feeds/videos.xml?${query}`;
+}
 
-export async function fetchLatestVideos(
-  channelId: string | null | undefined,
-  limit = 6,
+async function fetchFeed(
+  url: string,
+  limit: number,
 ): Promise<YoutubeFeedVideo[]> {
-  if (!channelId) return [];
   try {
-    const res = await fetch(feedUrl(channelId));
+    const res = await fetch(url);
     if (!res.ok) return [];
     return parseFeed(await res.text()).slice(0, limit);
   } catch {
     return [];
   }
+}
+
+export function fetchLatestVideos(
+  channelId: string | null | undefined,
+  limit = 6,
+): Promise<YoutubeFeedVideo[]> {
+  if (!channelId) return Promise.resolve([]);
+  return fetchFeed(feedUrl({ channelId }), limit);
+}
+
+export function fetchPlaylistVideos(
+  playlistId: string | null | undefined,
+  limit = 6,
+): Promise<YoutubeFeedVideo[]> {
+  if (!playlistId) return Promise.resolve([]);
+  return fetchFeed(feedUrl({ playlistId }), limit);
 }
 
 function parseFeed(xml: string): YoutubeFeedVideo[] {
