@@ -19,6 +19,20 @@
   }
 
   let { schema, open, activeCollection, onClose, onStatusChange, onDraftSaved }: Props = $props();
+
+  const sidebarGroups = [
+    { key: "content", label: "Page Content" },
+    { key: "settings", label: "Settings" },
+  ] as const;
+
+  let groupedCollections = $derived(
+    sidebarGroups.map((group) => ({
+      ...group,
+      entries: Object.entries(schema.collections).filter(
+        ([, collection]) => (collection.group ?? "content") === group.key,
+      ),
+    })),
+  );
   let draft = $state<Record<string, unknown> | undefined>();
   let savedSignature = $state("");
   let operation = $state<"loading" | "ready" | "saving" | "error">("loading");
@@ -197,28 +211,37 @@
       </div>
     </div>
   {:else}
-    <div class="flex-1 space-y-3 overflow-y-auto px-5 py-5">
-      {#each Object.entries(schema.collections) as [key, collection] (key)}
-        <CollectionAccordion collectionKey={key} title={collectionLabel(key)} {activeCollection}>
-          {#if collection.mode === "singleton"}
-            <FieldsetFields
-              fields={collection.fields}
-              value={(draft[key] as Record<string, unknown>) ?? {}}
-              disabled={operation === "saving"}
-              onChange={(next) => updateCollection(key, next)}
-              onCommit={() => void queueSave()}
-            />
-          {:else}
-            <ListCollectionEditor
-              fields={collection.fields}
-              itemLabelField={collection.itemLabelField}
-              items={(draft[key] as Record<string, unknown>[]) ?? []}
-              disabled={operation === "saving"}
-              onChange={(next) => updateCollection(key, next)}
-              onCommit={() => void queueSave()}
-            />
-          {/if}
-        </CollectionAccordion>
+    <div class="flex-1 overflow-y-auto px-5 py-5">
+      {#each groupedCollections as group (group.key)}
+        {#if group.entries.length > 0}
+          <p class="mt-6 mb-2 px-1 text-xs font-semibold tracking-[0.16em] text-stone-500 uppercase first:mt-0">
+            {group.label}
+          </p>
+          <div class="space-y-3">
+            {#each group.entries as [key, collection] (key)}
+              <CollectionAccordion collectionKey={key} title={collectionLabel(key)} {activeCollection}>
+                {#if collection.mode === "singleton"}
+                  <FieldsetFields
+                    fields={collection.fields}
+                    value={(draft[key] as Record<string, unknown>) ?? {}}
+                    disabled={operation === "saving"}
+                    onChange={(next) => updateCollection(key, next)}
+                    onCommit={() => void queueSave()}
+                  />
+                {:else}
+                  <ListCollectionEditor
+                    fields={collection.fields}
+                    itemLabelField={collection.itemLabelField}
+                    items={(draft[key] as Record<string, unknown>[]) ?? []}
+                    disabled={operation === "saving"}
+                    onChange={(next) => updateCollection(key, next)}
+                    onCommit={() => void queueSave()}
+                  />
+                {/if}
+              </CollectionAccordion>
+            {/each}
+          </div>
+        {/if}
       {/each}
     </div>
 

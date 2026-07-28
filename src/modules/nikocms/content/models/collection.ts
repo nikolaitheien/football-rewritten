@@ -3,6 +3,14 @@ import { type FieldDef, fieldsToShape } from "./fields";
 
 export type CollectionMode = "singleton" | "list";
 
+/**
+ * Sidebar bucket for this collection: "content" (default) renders under
+ * "Page Content", "settings" under "Settings" — for collections that aren't
+ * a single on-page section (e.g. social links, channel config) so the
+ * sidebar doesn't imply a 1:1 mapping to a page section that doesn't exist.
+ */
+export type CollectionGroup = "content" | "settings";
+
 function buildItemShape<Fields extends Record<string, FieldDef>>(
   fields: Fields,
 ) {
@@ -17,6 +25,7 @@ export interface CollectionDef<
   readonly fields: Fields;
   /** For list collections: which field's value to show as the item label in the admin accordion. */
   readonly itemLabelField?: keyof Fields & string;
+  readonly group?: CollectionGroup;
   readonly zod: z.ZodType;
 }
 
@@ -33,10 +42,12 @@ export function defineCollection<
   mode: "singleton";
   fields: Fields;
   itemLabelField?: keyof Fields & string;
+  group?: CollectionGroup;
 }): {
   mode: "singleton";
   fields: Fields;
   itemLabelField?: keyof Fields & string;
+  group?: CollectionGroup;
   zod: ReturnType<typeof buildItemShape<Fields>>;
 };
 export function defineCollection<
@@ -45,10 +56,12 @@ export function defineCollection<
   mode: "list";
   fields: Fields;
   itemLabelField?: keyof Fields & string;
+  group?: CollectionGroup;
 }): {
   mode: "list";
   fields: Fields;
   itemLabelField?: keyof Fields & string;
+  group?: CollectionGroup;
   zod: z.ZodDefault<z.ZodArray<ReturnType<typeof buildItemShape<Fields>>>>;
 };
 export function defineCollection<
@@ -57,10 +70,12 @@ export function defineCollection<
   mode: CollectionMode;
   fields: Fields;
   itemLabelField?: keyof Fields & string;
+  group?: CollectionGroup;
 }): {
   mode: CollectionMode;
   fields: Fields;
   itemLabelField?: keyof Fields & string;
+  group?: CollectionGroup;
   zod:
     | ReturnType<typeof buildItemShape<Fields>>
     | z.ZodDefault<z.ZodArray<ReturnType<typeof buildItemShape<Fields>>>>;
@@ -73,6 +88,7 @@ export function defineCollection<
     mode: options.mode,
     fields: options.fields,
     itemLabelField: options.itemLabelField,
+    group: options.group,
     zod,
   };
 }

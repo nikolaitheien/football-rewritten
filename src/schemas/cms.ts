@@ -183,6 +183,7 @@ export const cmsSchema = defineSchema({
 
   support: defineCollection({
     mode: "singleton",
+    group: "settings",
     fields: {
       heading: text({ label: "Heading", maxLength: 120 }),
       description: textarea({ label: "Description", maxLength: 2_000 }),
@@ -198,6 +199,7 @@ export const cmsSchema = defineSchema({
   socialLinks: defineCollection({
     mode: "list",
     itemLabelField: "platform",
+    group: "settings",
     fields: {
       platform: enumField(
         [
@@ -218,6 +220,7 @@ export const cmsSchema = defineSchema({
   roadmap: defineCollection({
     mode: "list",
     itemLabelField: "title",
+    group: "settings",
     fields: {
       title: text({ label: "Milestone Title", required: true, maxLength: 120 }),
       description: textarea({ label: "Description", maxLength: 1_000 }),

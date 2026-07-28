@@ -289,6 +289,21 @@ export type CmsSiteContent = ReturnType<typeof cmsSchema.zod.parse>;
 `mode: "singleton"` collections are one object; `mode: "list"` collections
 are an array of objects, reorderable and add/removable in the editor.
 
+Collections default to the sidebar's "Page Content" group. Pass
+`group: "settings"` for collections that aren't a single on-page section —
+site-wide config (social links, channel IDs) or data that isn't rendered
+1:1 anywhere — so the sidebar renders them under a separate "Settings"
+heading instead of implying every accordion maps to a page section:
+
+```ts
+socialLinks: defineCollection({
+  mode: "list",
+  itemLabelField: "platform",
+  group: "settings",
+  fields: { /* ... */ },
+}),
+```
+
 ### 5. Read content on pages
 
 ```ts
@@ -509,7 +524,7 @@ That's the entire extension surface — no other file needs to change.
 - `hasUnpublishedContent(db, schema)` → `boolean` — `JSON.stringify(draft) !== JSON.stringify(published)`.
 - `publishContent(db, schema)` → loads `draft`, saves it as `published`.
 - `readJsonBody(request, maxBytes)` / `RequestBodyTooLargeError` — streaming, size-capped JSON body reader (used by the content PATCH route so an oversized request can't be parsed into memory unbounded).
-- `defineSchema(collections)` / `defineCollection({ mode, fields, itemLabelField? })` — the schema DSL (see [step 4](#4-define-your-schema)).
+- `defineSchema(collections)` / `defineCollection({ mode, fields, itemLabelField?, group? })` — the schema DSL (see [step 4](#4-define-your-schema)).
 
 **`media/` (`src/modules/nikocms/media`)**
 - `storeMediaObject(bucket, kind, file)` → uploads to R2 under `<kind>/<uuid>.<ext>`, validates size (`MAX_IMAGE_UPLOAD_BYTES` 20 MB / `MAX_VIDEO_UPLOAD_BYTES` 200 MB) and MIME type by `kind`. Throws `MediaUploadError` (has a `.status` for the HTTP response).
