@@ -15,6 +15,13 @@
  * on the <img> — aspect-ratio only resolves when height is left auto, so
  * the img/placeholder inside is always a plain 100%-fill child instead.
  * Any other attributes (data-reveal, id, ...) pass through to the wrapper.
+ *
+ * `fit="natural"` opts out of the crop-to-box behavior above: the wrapper
+ * keeps its `class`-driven aspect ratio only as a placeholder fallback size,
+ * but once a real image loads it renders at its own intrinsic aspect ratio
+ * (width-constrained, height auto) and is allowed to overflow the wrapper
+ * rather than being object-cover-cropped to fit it — for images (hero,
+ * about) where cropping was cutting off real content.
  */
 import Icon from "./Icon.astro";
 
@@ -23,20 +30,22 @@ interface Props {
 	alt?: string;
 	class?: string;
 	icon?: string;
+	fit?: "cover" | "natural";
 	[key: string]: unknown;
 }
 
-const { src, alt = "", class: className, icon = "tabler:photo", ...rest } = Astro.props;
+const { src, alt = "", class: className, icon = "tabler:photo", fit = "cover", ...rest } = Astro.props;
+const isNatural = fit === "natural";
 ---
 
-<div class:list={["overflow-hidden", className]} {...rest}>
+<div class:list={[isNatural ? "overflow-visible" : "overflow-hidden", className]} {...rest}>
 	{
 		src ? (
 			<>
 				<img
 					src={src}
 					alt={alt}
-					class="h-full w-full object-cover"
+					class:list={isNatural ? "w-full h-auto" : "h-full w-full object-cover"}
 					loading="lazy"
 					onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
 				/>
