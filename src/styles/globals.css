@@ -61,23 +61,27 @@
   }
 }
 
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(12px);
-  transition:
-    opacity 0.5s ease,
-    transform 0.5s ease;
+/* Scroll-reveal: progressive enhancement via native scroll-driven animations.
+   Browsers without animation-timeline: view() support (including unsupported
+   Firefox versions) fall through @supports and render [data-reveal] elements
+   normally, with no opacity/transform applied. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
-[data-reveal].is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
+@supports (animation-timeline: view()) {
   [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+      animation: none;
+    }
   }
 }
