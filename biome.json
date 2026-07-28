@@ -7,12 +7,7 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": [
-      "**",
-      "!legacy",
-      "!worker-configuration.d.ts",
-      "!pnpm-lock.yaml"
-    ]
+    "includes": ["**", "!worker-configuration.d.ts", "!pnpm-lock.yaml"]
   },
   "formatter": {
     "enabled": true,
