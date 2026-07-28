@@ -1,7 +1,6 @@
 ---
 import type { CmsTrailer } from "../lib/site-content";
 import { getPublicMediaUrl } from "../modules/nikocms/media";
-import MediaSlot from "./MediaSlot.astro";
 import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
@@ -11,7 +10,6 @@ interface Props {
 
 const { data, isAdmin = false } = Astro.props;
 const videoUrl = data?.videoUrl ? getPublicMediaUrl(data.videoUrl) : undefined;
-const posterUrl = data?.posterImage ? getPublicMediaUrl(data.posterImage) : undefined;
 ---
 
 {
@@ -22,9 +20,14 @@ const posterUrl = data?.posterImage ? getPublicMediaUrl(data.posterImage) : unde
 			{...isAdmin ? { "data-cms-collection": "trailer" } : {}}
 		>
 			{data.heading && <SectionHeading kicker="Trailer" heading={data.heading} center />}
-			<div class="relative aspect-video w-full" data-reveal>
-				<MediaSlot src={posterUrl} class="absolute inset-0 h-full w-full" />
-				<video class="absolute inset-0 h-full w-full" autoplay muted loop playsinline preload="metadata">
+			<div class="relative aspect-video w-full bg-surface" data-reveal>
+				<div class="absolute inset-0 flex items-center justify-center" data-trailer-loading>
+					<span
+						class="h-10 w-10 animate-spin rounded-full border-2 border-gray-600 border-t-brand-400"
+						aria-hidden="true"
+					/>
+				</div>
+				<video class="absolute inset-0 h-full w-full" autoplay muted loop playsinline preload="metadata" data-trailer-video>
 					<source src={videoUrl} type="video/mp4" />
 				</video>
 			</div>
@@ -32,3 +35,24 @@ const posterUrl = data?.posterImage ? getPublicMediaUrl(data.posterImage) : unde
 		</section>
 	)
 }
+
+<script>
+	function initTrailerSpinners() {
+		const videos = document.querySelectorAll<HTMLVideoElement>("[data-trailer-video]");
+		for (const video of videos) {
+			const spinner = video.previousElementSibling as HTMLElement | null;
+			if (!spinner) continue;
+			if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+				spinner.remove();
+				continue;
+			}
+			video.addEventListener("loadeddata", () => spinner.remove(), { once: true });
+		}
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initTrailerSpinners);
+	} else {
+		initTrailerSpinners();
+	}
+</script>
