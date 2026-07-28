@@ -5,6 +5,7 @@
  * by Layout.astro as a single <script type="application/ld+json"> in <head>)
  * rather than each component emitting its own script tag.
  */
+import { getPublicMediaUrl } from "../modules/nikocms/media";
 import type {
   CmsFaqItem,
   CmsGalleryItem,
@@ -21,9 +22,10 @@ const PERSON_ID = `${SITE_URL}/#person-geografifa`;
 const VIDEOGAME_ID = `${SITE_URL}/#videogame`;
 const TRAILER_ID = `${SITE_URL}/#trailer`;
 
-// Image fields store a same-origin /media/<key> path (served from R2, see src/pages/media/[...key].ts).
-function absoluteMediaUrl(path: string) {
-  return path.startsWith("http") ? path : `${SITE_URL}${path}`;
+// Image/video fields store a raw R2 object key, not a URL — resolve it to a
+// same-origin /media/<key> path (getPublicMediaUrl) before making it absolute.
+function absoluteMediaUrl(key: string) {
+  return key.startsWith("http") ? key : `${SITE_URL}${getPublicMediaUrl(key)}`;
 }
 
 export function buildOrganizationNode(socialLinks: CmsSocialLink[]) {
@@ -118,7 +120,7 @@ export function buildVideoObjectNode(trailer: CmsTrailer) {
     "@id": TRAILER_ID,
     name: trailer.heading || "Football Rewritten Trailer",
     description: trailer.caption || "Trailer for Football Rewritten.",
-    contentUrl: trailer.videoUrl,
+    contentUrl: absoluteMediaUrl(trailer.videoUrl),
     ...(trailer.posterImage
       ? { thumbnailUrl: absoluteMediaUrl(trailer.posterImage) }
       : {}),

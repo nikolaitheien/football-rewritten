@@ -72,9 +72,9 @@
       >
         <details>
           <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5">
-            <span class="flex min-w-0 items-center gap-2">
-              <span class="cursor-grab text-stone-500" aria-hidden="true">⠿</span>
-              <span class="truncate text-sm text-white">{itemLabel(item, index, itemLabelField)}</span>
+            <span class="flex min-w-0 flex-1 items-center gap-2">
+              <span class="shrink-0 cursor-grab text-stone-500" aria-hidden="true">⠿</span>
+              <span class="min-w-0 flex-1 truncate text-sm text-white">{itemLabel(item, index, itemLabelField)}</span>
             </span>
             <button
               type="button"

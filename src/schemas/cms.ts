@@ -20,6 +20,17 @@ import {
  * 1:1. nikocms itself never references these collection names.
  */
 
+/**
+ * Collection order here drives the admin sidebar's accordion order (see
+ * nikocms's AdminSidebar, which iterates schema.collections as-is) — kept in
+ * the same top-to-bottom order as the sections actually render on the page
+ * (src/pages/index.astro) so the sidebar reads as a table of contents for the
+ * page. `support`, `socialLinks`, and `roadmap` are the exceptions: they're
+ * site-wide settings/data rather than a single on-page section (support's
+ * fields surface inside Hero + FAQ, socialLinks feeds the Footer, and roadmap
+ * is modeled but deliberately unmounted from the page for now) — grouped at
+ * the end rather than interleaved with the sections they partially touch.
+ */
 export const cmsSchema = defineSchema({
   hero: defineCollection({
     mode: "singleton",
@@ -59,6 +70,29 @@ export const cmsSchema = defineSchema({
         { label: "Stats", maxItems: 12 },
       ),
       photo: image({ label: "Photo" }),
+    },
+  }),
+
+  gallery: defineCollection({
+    mode: "list",
+    itemLabelField: "caption",
+    fields: {
+      image: image({ label: "Image" }),
+      alt: text({ label: "Alt Text", required: true, maxLength: 200 }),
+      caption: text({ label: "Caption", maxLength: 200 }),
+    },
+  }),
+
+  features: defineCollection({
+    mode: "list",
+    itemLabelField: "title",
+    fields: {
+      title: text({ label: "Title", required: true, maxLength: 120 }),
+      description: textarea({ label: "Description", maxLength: 1_000 }),
+      status: enumField(["available", "in-development", "planned"] as const, {
+        label: "Status",
+        default: "planned",
+      }),
     },
   }),
 
@@ -115,57 +149,6 @@ export const cmsSchema = defineSchema({
     },
   }),
 
-  support: defineCollection({
-    mode: "singleton",
-    fields: {
-      heading: text({ label: "Heading", maxLength: 120 }),
-      description: textarea({ label: "Description", maxLength: 2_000 }),
-      patreonUrl: text({
-        label: "Patreon URL",
-        required: true,
-        maxLength: 2048,
-      }),
-      discordNote: text({ label: "Discord Note", maxLength: 300 }),
-    },
-  }),
-
-  features: defineCollection({
-    mode: "list",
-    itemLabelField: "title",
-    fields: {
-      title: text({ label: "Title", required: true, maxLength: 120 }),
-      description: textarea({ label: "Description", maxLength: 1_000 }),
-      status: enumField(["available", "in-development", "planned"] as const, {
-        label: "Status",
-        default: "planned",
-      }),
-    },
-  }),
-
-  gallery: defineCollection({
-    mode: "list",
-    itemLabelField: "caption",
-    fields: {
-      image: image({ label: "Image" }),
-      alt: text({ label: "Alt Text", required: true, maxLength: 200 }),
-      caption: text({ label: "Caption", maxLength: 200 }),
-    },
-  }),
-
-  roadmap: defineCollection({
-    mode: "list",
-    itemLabelField: "title",
-    fields: {
-      title: text({ label: "Milestone Title", required: true, maxLength: 120 }),
-      description: textarea({ label: "Description", maxLength: 1_000 }),
-      status: enumField(["planned", "in-progress", "done"] as const, {
-        label: "Status",
-        default: "planned",
-      }),
-      date: datetime({ label: "Target Date" }),
-    },
-  }),
-
   pricing: defineCollection({
     mode: "list",
     itemLabelField: "title",
@@ -198,6 +181,20 @@ export const cmsSchema = defineSchema({
     },
   }),
 
+  support: defineCollection({
+    mode: "singleton",
+    fields: {
+      heading: text({ label: "Heading", maxLength: 120 }),
+      description: textarea({ label: "Description", maxLength: 2_000 }),
+      patreonUrl: text({
+        label: "Patreon URL",
+        required: true,
+        maxLength: 2048,
+      }),
+      discordNote: text({ label: "Discord Note", maxLength: 300 }),
+    },
+  }),
+
   socialLinks: defineCollection({
     mode: "list",
     itemLabelField: "platform",
@@ -215,6 +212,20 @@ export const cmsSchema = defineSchema({
         { label: "Platform", default: "other" },
       ),
       url: text({ label: "URL", required: true, maxLength: 2048 }),
+    },
+  }),
+
+  roadmap: defineCollection({
+    mode: "list",
+    itemLabelField: "title",
+    fields: {
+      title: text({ label: "Milestone Title", required: true, maxLength: 120 }),
+      description: textarea({ label: "Description", maxLength: 1_000 }),
+      status: enumField(["planned", "in-progress", "done"] as const, {
+        label: "Status",
+        default: "planned",
+      }),
+      date: datetime({ label: "Target Date" }),
     },
   }),
 });

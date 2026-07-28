@@ -1,5 +1,6 @@
 ---
 import type { CmsTrailer } from "../lib/site-content";
+import { getPublicMediaUrl } from "../modules/nikocms/media";
 
 interface Props {
 	data?: CmsTrailer | null;
@@ -7,6 +8,8 @@ interface Props {
 }
 
 const { data, isAdmin = false } = Astro.props;
+const videoUrl = data?.videoUrl ? getPublicMediaUrl(data.videoUrl) : undefined;
+const posterUrl = data?.posterImage ? getPublicMediaUrl(data.posterImage) : undefined;
 ---
 
 {
@@ -29,9 +32,9 @@ const { data, isAdmin = false } = Astro.props;
 				loop
 				playsinline
 				preload="metadata"
-				poster={data.posterImage ?? undefined}
+				poster={posterUrl}
 			>
-				<source src={data.videoUrl} type="video/mp4" />
+				<source src={videoUrl} type="video/mp4" />
 			</video>
 			{data.caption && <p class="mt-3 text-center text-sm text-gray-400">{data.caption}</p>}
 		</section>

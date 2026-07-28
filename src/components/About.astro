@@ -1,5 +1,6 @@
 ---
 import type { CmsAbout } from "../lib/site-content";
+import { getPublicMediaUrl } from "../modules/nikocms/media";
 
 interface Props {
 	data?: CmsAbout | null;
@@ -10,6 +11,7 @@ const { data, isAdmin = false } = Astro.props;
 
 const statColors = ["text-brand-400", "text-accent-400", "text-sky-400"];
 const stats = (data?.stats ?? []).flatMap((stat) => (stat?.value ? [stat] : []));
+const photoUrl = data?.photo ? getPublicMediaUrl(data.photo) : null;
 ---
 
 {
@@ -27,9 +29,9 @@ const stats = (data?.stats ?? []).flatMap((stat) => (stat?.value ? [stat] : []))
 			)}
 			<div class="grid gap-10 md:grid-cols-[2fr_1fr] md:items-start">
 				<div class="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-start sm:text-left">
-					{data.photo && (
+					{photoUrl && (
 						<img
-							src={data.photo}
+							src={photoUrl}
 							alt=""
 							class="h-24 w-24 shrink-0 rounded-full object-cover"
 						/>

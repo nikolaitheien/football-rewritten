@@ -1,5 +1,6 @@
 ---
 import type { YoutubeFeedVideo } from "../lib/youtube";
+import { getPublicMediaUrl } from "../modules/nikocms/media";
 import Icon from "./Icon.astro";
 
 interface Props {
@@ -31,7 +32,7 @@ const {
 					<div class="flex shrink-0 flex-row items-center gap-3 md:w-36 md:flex-col md:justify-center md:text-center">
 						{channelAvatar && (
 							<img
-								src={channelAvatar}
+								src={getPublicMediaUrl(channelAvatar)}
 								alt={channelName || "Channel avatar"}
 								class="h-16 w-16 rounded-full object-cover md:h-20 md:w-20"
 							/>

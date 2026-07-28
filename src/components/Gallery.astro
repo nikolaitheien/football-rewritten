@@ -1,5 +1,6 @@
 ---
 import type { CmsGalleryItem } from "../lib/site-content";
+import { getPublicMediaUrl } from "../modules/nikocms/media";
 import Icon from "./Icon.astro";
 
 interface Props {
@@ -39,7 +40,7 @@ items
 							data-reveal
 						>
 							<img
-								src={item.image}
+								src={getPublicMediaUrl(item.image)}
 								alt={item.alt}
 								class="aspect-video w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-105"
 							/>
