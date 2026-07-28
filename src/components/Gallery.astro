@@ -29,7 +29,7 @@ items
 			{...isAdmin ? { "data-cms-collection": "gallery" } : {}}
 		>
 			<SectionHeading kicker="Gallery" heading={heading || "Screenshots & Media"} />
-			<div class="grid gap-6 sm:grid-cols-2">
+			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{items.map((item) =>
 					item.image ? (
 						<button
@@ -55,7 +55,7 @@ items
 				)}
 			</div>
 
-			<dialog id="gallery-lightbox" class="max-w-3xl bg-zinc-900 p-0 backdrop:bg-black/80">
+			<dialog id="gallery-lightbox" class="max-w-6xl w-[90vw] bg-zinc-900 p-0 backdrop:bg-black/80">
 				<div class="relative">
 					<button
 						type="button"
@@ -85,7 +85,7 @@ items
 						data-gallery-image
 						src=""
 						alt=""
-						class="max-h-[80vh] w-full object-contain"
+						class="max-h-[85vh] w-full object-contain"
 					/>
 					<p data-gallery-caption class="p-4 text-sm text-gray-400" />
 				</div>
