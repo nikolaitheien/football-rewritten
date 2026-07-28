@@ -29,7 +29,7 @@ function formatPublishedDate(publishedAt: string) {
 			{...isAdmin ? { "data-cms-collection": "youtube" } : {}}
 		>
 			<div class="mb-10 flex flex-wrap items-start justify-between gap-4">
-				<SectionHeading kicker="Videos" heading="Devlogs & Updates" class="mb-0" />
+				<SectionHeading kicker="Videos" heading={data.heading || "Devlogs & Updates"} class="mb-0" />
 				{videos.length > 0 && (
 					<div class="flex items-center gap-2">
 						<button

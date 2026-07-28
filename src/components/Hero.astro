@@ -23,8 +23,9 @@ const patreonUrl = socialLinks.find((link) => link.platform === "patreon")?.url;
 			{...isAdmin ? { "data-cms-collection": "hero" } : {}}
 		>
 			<div class="flex flex-col items-start gap-6 text-left" data-reveal>
-				<h1 class="text-4xl font-bold sm:text-6xl">{data.heading}</h1>
+				<h1 class="max-w-xl text-5xl font-bold sm:text-7xl">{data.heading}</h1>
 				{data.subheading && <p class="text-lg text-gray-400">{data.subheading}</p>}
+				{data.tagline && <p class="max-w-md text-sm text-gray-500">{data.tagline}</p>}
 				<div class="flex flex-col gap-4 sm:flex-row">
 					<a
 						href={data.ctaUrl || "#"}

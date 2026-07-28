@@ -6,11 +6,12 @@ import MediaSlot from "./MediaSlot.astro";
 import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
+	heading?: string;
 	items: CmsGalleryItem[];
 	isAdmin?: boolean;
 }
 
-const { items, isAdmin = false } = Astro.props;
+const { heading, items, isAdmin = false } = Astro.props;
 
 const imageIndexByItem = new Map<CmsGalleryItem, number>();
 items
@@ -27,7 +28,7 @@ items
 			class="mx-auto max-w-site px-6 py-20"
 			{...isAdmin ? { "data-cms-collection": "gallery" } : {}}
 		>
-			<SectionHeading kicker="Gallery" heading="Screenshots & Media" />
+			<SectionHeading kicker="Gallery" heading={heading || "Screenshots & Media"} />
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{items.map((item) =>
 					item.image ? (

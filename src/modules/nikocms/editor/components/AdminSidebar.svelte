@@ -228,6 +228,23 @@
                     onChange={(next) => updateCollection(key, next)}
                     onCommit={() => void queueSave()}
                   />
+                {:else if collection.heading}
+                  {@const section = (draft[key] as Record<string, unknown>) ?? {}}
+                  <FieldsetFields
+                    fields={{ heading: collection.heading }}
+                    value={section}
+                    disabled={operation === "saving"}
+                    onChange={(next) => updateCollection(key, next)}
+                    onCommit={() => void queueSave()}
+                  />
+                  <ListCollectionEditor
+                    fields={collection.fields}
+                    itemLabelField={collection.itemLabelField}
+                    items={(section.items as Record<string, unknown>[]) ?? []}
+                    disabled={operation === "saving"}
+                    onChange={(next) => updateCollection(key, { ...section, items: next })}
+                    onCommit={() => void queueSave()}
+                  />
                 {:else}
                   <ListCollectionEditor
                     fields={collection.fields}

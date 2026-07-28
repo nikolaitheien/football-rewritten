@@ -45,8 +45,8 @@ const jsonLd = [
 	buildOrganizationNode(socialLinks),
 	buildWebSiteNode(),
 	buildPersonNode(),
-	buildVideoGameNode(gallery, hero?.heroImage),
-	...(faq.length > 0 ? [buildFaqPageNode(faq)] : []),
+	buildVideoGameNode(gallery.items, hero?.heroImage),
+	...(faq.items.length > 0 ? [buildFaqPageNode(faq.items)] : []),
 	...(videoObjectNode ? [videoObjectNode] : []),
 ];
 ---
@@ -55,10 +55,10 @@ const jsonLd = [
 	<Hero data={hero} {socialLinks} {isAdmin} />
 	<Trailer data={trailer} {isAdmin} />
 	<About data={about} {isAdmin} />
-	<Gallery items={gallery} {isAdmin} />
-	<Features items={features} {isAdmin} />
+	<Gallery heading={gallery.heading} items={gallery.items} {isAdmin} />
+	<Features heading={features.heading} items={features.items} {isAdmin} />
 	<YouTubeLatest data={youtubeChannels} {videos} {isAdmin} />
-	<Pricing items={pricing} {isAdmin} />
-	<FAQ items={faq} {isAdmin} />
+	<Pricing heading={pricing.heading} items={pricing.items} {isAdmin} />
+	<FAQ heading={faq.heading} items={faq.items} {isAdmin} />
 	<Footer links={socialLinks} {isAdmin} />
 </Layout>

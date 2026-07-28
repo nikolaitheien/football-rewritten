@@ -4,11 +4,12 @@ import Icon from "./Icon.astro";
 import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
+	heading?: string;
 	items: CmsFaqItem[];
 	isAdmin?: boolean;
 }
 
-const { items, isAdmin = false } = Astro.props;
+const { heading, items, isAdmin = false } = Astro.props;
 ---
 
 {
@@ -18,7 +19,7 @@ const { items, isAdmin = false } = Astro.props;
 			class="mx-auto max-w-site-prose px-6 py-20"
 			{...isAdmin ? { "data-cms-collection": "faq" } : {}}
 		>
-			<SectionHeading kicker="Support" heading="Frequently Asked Questions" center />
+			<SectionHeading kicker="FAQ" heading={heading || "Frequently Asked Questions"} center />
 			<div class="flex flex-col gap-3" data-faq-group>
 				{items.map((item) => (
 					<div class="bg-surface" data-reveal>

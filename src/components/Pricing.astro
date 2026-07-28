@@ -4,11 +4,12 @@ import Icon from "./Icon.astro";
 import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
+	heading?: string;
 	items: CmsPricingItem[];
 	isAdmin?: boolean;
 }
 
-const { items, isAdmin = false } = Astro.props;
+const { heading, items, isAdmin = false } = Astro.props;
 
 const iconNames: Record<string, string> = {
 	patreon: "tabler:brand-patreon",
@@ -24,7 +25,7 @@ const iconNames: Record<string, string> = {
 			{...isAdmin ? { "data-cms-collection": "pricing" } : {}}
 		>
 			<div class="mx-auto max-w-site">
-				<SectionHeading kicker="Pricing" heading="Support the Project" />
+				<SectionHeading kicker="Pricing" heading={heading || "Support the Project"} />
 				<div class="grid gap-6 sm:grid-cols-3">
 					{items.map((item) => (
 						<div

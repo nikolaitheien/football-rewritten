@@ -34,6 +34,7 @@ export const cmsSchema = defineSchema({
     fields: {
       heading: text({ label: "Heading", required: true, maxLength: 120 }),
       subheading: textarea({ label: "Subheading", maxLength: 300 }),
+      tagline: textarea({ label: "Tagline (extra supporting line)", maxLength: 200 }),
       ctaLabel: text({
         label: "CTA Label",
         maxLength: 60,
@@ -66,6 +67,11 @@ export const cmsSchema = defineSchema({
   gallery: defineCollection({
     mode: "list",
     itemLabelField: "caption",
+    heading: text({
+      label: "Section Heading",
+      maxLength: 120,
+      default: "Screenshots & Media",
+    }),
     fields: {
       image: image({ label: "Image" }),
       alt: text({ label: "Alt Text", required: true, maxLength: 200 }),
@@ -76,6 +82,11 @@ export const cmsSchema = defineSchema({
   features: defineCollection({
     mode: "list",
     itemLabelField: "title",
+    heading: text({
+      label: "Section Heading",
+      maxLength: 120,
+      default: "What's In The Game",
+    }),
     fields: {
       title: text({ label: "Title", required: true, maxLength: 120 }),
       description: textarea({ label: "Description", maxLength: 1_000 }),
@@ -87,12 +98,18 @@ export const cmsSchema = defineSchema({
         label: "Highlights (flagship card only)",
         maxItems: 5,
       }),
+      image: image({ label: "Image (flagship card only)" }),
     },
   }),
 
   youtube: defineCollection({
     mode: "singleton",
     fields: {
+      heading: text({
+        label: "Heading",
+        maxLength: 120,
+        default: "Devlogs & Updates",
+      }),
       description: textarea({ label: "Description", maxLength: 300 }),
       channelId: text({
         label: "Channel ID",
@@ -108,6 +125,11 @@ export const cmsSchema = defineSchema({
   pricing: defineCollection({
     mode: "list",
     itemLabelField: "title",
+    heading: text({
+      label: "Section Heading",
+      maxLength: 120,
+      default: "Support the Project",
+    }),
     fields: {
       title: text({ label: "Title", required: true, maxLength: 120 }),
       price: text({ label: "Price", required: true, maxLength: 40 }),
@@ -131,6 +153,11 @@ export const cmsSchema = defineSchema({
   faq: defineCollection({
     mode: "list",
     itemLabelField: "question",
+    heading: text({
+      label: "Section Heading",
+      maxLength: 120,
+      default: "Frequently Asked Questions",
+    }),
     fields: {
       question: text({ label: "Question", required: true, maxLength: 200 }),
       answer: textarea({ label: "Answer", required: true, maxLength: 2_000 }),
