@@ -1,6 +1,7 @@
 /**
- * Build-time fetch of a YouTube channel or playlist's public RSS feed. No API
- * key, runs server-side during `astro build` (no CORS). Not a Tina query.
+ * Per-request fetch of a YouTube channel or playlist's public RSS feed, run
+ * server-side during SSR (the Worker, not the browser, so no CORS issue). No
+ * API key needed.
  */
 export interface YoutubeFeedVideo {
   id: string;
