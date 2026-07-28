@@ -28,29 +28,7 @@ function formatPublishedDate(publishedAt: string) {
 			class="mx-auto max-w-site px-6 py-20"
 			{...isAdmin ? { "data-cms-collection": "youtube" } : {}}
 		>
-			<div class="mb-10 flex flex-wrap items-start justify-between gap-4">
-				<SectionHeading kicker="Videos" heading={data.heading || "Devlogs & Updates"} class="mb-0" />
-				{videos.length > 0 && (
-					<div class="flex items-center gap-2">
-						<button
-							type="button"
-							data-reel-prev
-							class="border border-gray-700 p-2 transition-colors hover:border-gray-500"
-							aria-label="Scroll videos left"
-						>
-							<Icon name="tabler:chevron-left" class="h-4 w-4" />
-						</button>
-						<button
-							type="button"
-							data-reel-next
-							class="border border-gray-700 p-2 transition-colors hover:border-gray-500"
-							aria-label="Scroll videos right"
-						>
-							<Icon name="tabler:chevron-right" class="h-4 w-4" />
-						</button>
-					</div>
-				)}
-			</div>
+			<SectionHeading kicker="Videos" heading={data.heading || "Devlogs & Updates"} />
 			{data.description && <p class="mb-10 max-w-2xl text-gray-400">{data.description}</p>}
 			{videos.length > 0 && (
 				<div data-reveal>
@@ -76,16 +54,36 @@ function formatPublishedDate(publishedAt: string) {
 							</a>
 						))}
 					</div>
-					{viewAllUrl && (
-						<a
-							href={viewAllUrl}
-							target="_blank"
-							rel="noreferrer"
-							class="mt-4 inline-block border border-gray-700 px-4 py-2 text-sm transition-colors hover:border-gray-500"
-						>
-							{viewAllLabel}
-						</a>
-					)}
+					<div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+						{viewAllUrl ? (
+							<a
+								href={viewAllUrl}
+								target="_blank"
+								rel="noreferrer"
+								class="inline-block border border-gray-700 px-4 py-2 text-sm transition-colors hover:border-gray-500"
+							>
+								{viewAllLabel}
+							</a>
+						) : <span />}
+						<div class="flex items-center gap-2">
+							<button
+								type="button"
+								data-reel-prev
+								class="border border-gray-700 p-2 transition-colors hover:border-gray-500"
+								aria-label="Scroll videos left"
+							>
+								<Icon name="tabler:chevron-left" class="h-4 w-4" />
+							</button>
+							<button
+								type="button"
+								data-reel-next
+								class="border border-gray-700 p-2 transition-colors hover:border-gray-500"
+								aria-label="Scroll videos right"
+							>
+								<Icon name="tabler:chevron-right" class="h-4 w-4" />
+							</button>
+						</div>
+					</div>
 				</div>
 			)}
 		</section>
