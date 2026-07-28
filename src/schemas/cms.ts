@@ -99,53 +99,21 @@ export const cmsSchema = defineSchema({
   youtube: defineCollection({
     mode: "singleton",
     fields: {
-      primaryHeading: text({
-        label: "Primary Heading",
+      heading: text({
+        label: "Heading",
         maxLength: 120,
         default: "Latest Videos",
       }),
-      primaryChannelName: text({
-        label: "Primary Channel Name",
-        maxLength: 120,
-      }),
-      primaryChannelAvatar: image({ label: "Primary Channel Avatar" }),
-      primaryChannelId: text({
-        label: "Primary Channel ID",
+      channelName: text({ label: "Channel Name", maxLength: 120 }),
+      channelAvatar: image({ label: "Channel Avatar" }),
+      channelId: text({
+        label: "Channel ID",
         required: true,
         maxLength: 60,
       }),
-      primaryChannelUrl: text({
-        label: "Primary Channel URL",
-        maxLength: 2048,
-      }),
-      primaryPlaylistId: text({ label: "Primary Playlist ID", maxLength: 60 }),
-      primaryPlaylistUrl: text({
-        label: "Primary Playlist URL",
-        maxLength: 2048,
-      }),
-      secondaryHeading: text({ label: "Secondary Heading", maxLength: 120 }),
-      secondaryChannelName: text({
-        label: "Secondary Channel Name",
-        maxLength: 120,
-      }),
-      secondaryChannelAvatar: image({ label: "Secondary Channel Avatar" }),
-      secondaryChannelId: text({
-        label: "Secondary Channel ID",
-        required: true,
-        maxLength: 60,
-      }),
-      secondaryChannelUrl: text({
-        label: "Secondary Channel URL",
-        maxLength: 2048,
-      }),
-      secondaryPlaylistId: text({
-        label: "Secondary Playlist ID",
-        maxLength: 60,
-      }),
-      secondaryPlaylistUrl: text({
-        label: "Secondary Playlist URL",
-        maxLength: 2048,
-      }),
+      channelUrl: text({ label: "Channel URL", maxLength: 2048 }),
+      playlistId: text({ label: "Playlist ID", maxLength: 60 }),
+      playlistUrl: text({ label: "Playlist URL", maxLength: 2048 }),
     },
   }),
 

@@ -1,8 +1,8 @@
 ---
-import "@fontsource/space-grotesk/500.css";
-import "@fontsource/space-grotesk/700.css";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/600.css";
+import "@fontsource/anton";
+import "@fontsource/work-sans/400.css";
+import "@fontsource/work-sans/500.css";
+import "@fontsource/work-sans/600.css";
 import "../styles/globals.css";
 import Nav from "../components/Nav.astro";
 
@@ -10,12 +10,16 @@ interface Props {
 	title?: string;
 	description?: string;
 	jsonLd?: Record<string, unknown>[];
+	heroCtaLabel?: string;
+	heroCtaUrl?: string;
 }
 
 const {
 	title = "Football Rewritten",
 	description = "A football management game rebuilt from the ground up.",
 	jsonLd = [],
+	heroCtaLabel,
+	heroCtaUrl,
 } = Astro.props;
 ---
 
@@ -43,13 +47,13 @@ const {
 		}
 	</head>
 	<body
-		class="bg-black text-white font-sans"
+		class="bg-page text-white font-sans"
 		class:list={{
 			"pt-12 transition-[padding] duration-200 ease-out motion-reduce:transition-none": Astro.locals.isAdmin,
 		}}
 	>
 		<div data-site-content class:list={{ "lg:mr-128": Astro.locals.isAdmin }}>
-			<Nav />
+			<Nav ctaLabel={heroCtaLabel} ctaUrl={heroCtaUrl} />
 			<slot />
 		</div>
 

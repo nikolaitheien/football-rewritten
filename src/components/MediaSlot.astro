@@ -1,0 +1,55 @@
+---
+/**
+ * Shared image slot: renders the real image when a media key is set, or an
+ * empty dotted-outline placeholder when it isn't (photo not uploaded yet,
+ * a 404'd key, etc.) — so layouts that expect an image column never
+ * collapse, show a broken <img src=""> request, or get stuck mid-shimmer
+ * forever on a dead URL. Deliberately NOT a filled card: a missing photo
+ * should read as an empty slot, not another surface panel. Real <img>
+ * tags get a CSS-only loading shimmer (see globals.css) for free, no JS
+ * required — the only JS here is the one-line onerror swap for the "src
+ * is set but 404s" case, which CSS alone can't detect.
+ *
+ * `class` (sizing/aspect-ratio) belongs on the outer wrapper, not directly
+ * on the <img> — aspect-ratio only resolves when height is left auto, so
+ * the img/placeholder inside is always a plain 100%-fill child instead.
+ * Any other attributes (data-reveal, id, ...) pass through to the wrapper.
+ */
+import Icon from "./Icon.astro";
+
+interface Props {
+	src?: string | null;
+	alt?: string;
+	class?: string;
+	icon?: string;
+	[key: string]: unknown;
+}
+
+const { src, alt = "", class: className, icon = "tabler:photo", ...rest } = Astro.props;
+---
+
+<div class:list={["overflow-hidden", className]} {...rest}>
+	{
+		src ? (
+			<>
+				<img
+					src={src}
+					alt={alt}
+					class="h-full w-full object-cover"
+					loading="lazy"
+					onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+				/>
+				<div
+					class="h-full w-full items-center justify-center border border-dashed border-gray-700 text-gray-600"
+					style="display: none"
+				>
+					<Icon name={icon} class="h-8 w-8" />
+				</div>
+			</>
+		) : (
+			<div class="flex h-full w-full items-center justify-center border border-dashed border-gray-700 text-gray-600">
+				<Icon name={icon} class="h-8 w-8" />
+			</div>
+		)
+	}
+</div>

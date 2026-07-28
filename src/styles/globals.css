@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  /* Primary brand accent — pitch green, aliased onto Tailwind's built-in
-	   emerald scale. Swap the right-hand side to re-theme once real branding
-	   exists. */
-  --color-brand-50: var(--color-emerald-50);
-  --color-brand-100: var(--color-emerald-100);
-  --color-brand-200: var(--color-emerald-200);
-  --color-brand-300: var(--color-emerald-300);
-  --color-brand-400: var(--color-emerald-400);
-  --color-brand-500: var(--color-emerald-500);
-  --color-brand-600: var(--color-emerald-600);
-  --color-brand-700: var(--color-emerald-700);
-  --color-brand-800: var(--color-emerald-800);
-  --color-brand-900: var(--color-emerald-900);
-  --color-brand-950: var(--color-emerald-950);
+  /* Primary brand accent — purple, aliased onto Tailwind's built-in violet
+	   scale (closest built-in match to the Football Rewritten design mockup's
+	   accent). Swap the right-hand side to re-theme further. */
+  --color-brand-50: var(--color-violet-50);
+  --color-brand-100: var(--color-violet-100);
+  --color-brand-200: var(--color-violet-200);
+  --color-brand-300: var(--color-violet-300);
+  --color-brand-400: var(--color-violet-400);
+  --color-brand-500: var(--color-violet-500);
+  --color-brand-600: var(--color-violet-600);
+  --color-brand-700: var(--color-violet-700);
+  --color-brand-800: var(--color-violet-800);
+  --color-brand-900: var(--color-violet-900);
+  --color-brand-950: var(--color-violet-950);
 
   /* Secondary accent — warm gold, used sparingly (Coming Soon badges,
 	   stat callouts) so it doesn't compete with brand green. */
@@ -30,8 +30,20 @@
   --color-accent-900: var(--color-amber-900);
   --color-accent-950: var(--color-amber-950);
 
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anton", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Page ground and elevated surface, matched to the design mockup exactly
+	   (oklch, near-black with a faint blue tint) rather than pure Tailwind
+	   black — this is what makes card fills read as a distinct layer instead
+	   of disappearing into the page. */
+  --color-page: oklch(0.15 0.012 255);
+  --color-surface: oklch(0.2 0.015 255);
+
+  /* Pricing section's own tinted ground — a deliberately more saturated wash
+	   (brand hue, low chroma) so that section reads as a distinct "grab
+	   attention" band rather than blending into the rest of the page. */
+  --color-pricing-band: oklch(0.2 0.03 289);
 
   /* Section width scale — change these two values to resize every section at
 	   once instead of editing max-w-* on each one individually. -site is for
@@ -47,17 +59,55 @@
   h2,
   h3 {
     font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    /* Anton ships one weight only — without this, browsers algorithmically
+       embolden any font-bold/font-semibold utility still applied to a
+       heading, smearing Anton's already-bold letterforms. */
+    font-synthesis: none;
   }
 
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }
+
+  /* Loading skeleton for every <img>, CSS-only: a shimmering surface-toned
+     background sits behind the image until its bytes arrive and paint over
+     it — no onload JS, no layout shift (callers still set an aspect-ratio
+     or fixed size). Keeps running after load (invisible, hidden behind the
+     opaque photo) rather than trying to detect "loaded" without JS. */
+  img {
+    background-color: var(--color-surface);
+    background-image: linear-gradient(
+      100deg,
+      transparent 35%,
+      color-mix(in oklch, white 8%, transparent) 50%,
+      transparent 65%
+    );
+    background-size: 200% 100%;
+    animation: img-shimmer 1.8s ease-in-out infinite;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  img {
+    animation: none;
+  }
+}
+
+@keyframes img-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
   }
 }
 

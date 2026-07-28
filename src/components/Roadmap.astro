@@ -1,5 +1,6 @@
 ---
 import type { CmsRoadmapItem } from "../lib/site-content";
+import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
 	items: CmsRoadmapItem[];
@@ -24,13 +25,10 @@ function formatTargetDate(date: string) {
 	items.length > 0 && (
 		<section
 			id="roadmap"
-			class="mx-auto max-w-site-prose px-6 py-16"
+			class="mx-auto max-w-site-prose px-6 py-20"
 			{...isAdmin ? { "data-cms-collection": "roadmap" } : {}}
 		>
-			<div class="mb-8 flex flex-col items-center gap-3" data-reveal>
-				<h2 class="text-center text-2xl font-bold">Roadmap</h2>
-				<span class="h-0.5 w-10 rounded-full bg-brand-400" aria-hidden="true" />
-			</div>
+			<SectionHeading kicker="Roadmap" heading="What's Next" />
 			<ol class="flex flex-col gap-6 border-l border-gray-700 pl-6">
 				{items.map((item) => (
 					<li data-reveal>
@@ -40,7 +38,7 @@ function formatTargetDate(date: string) {
 							)}
 							<span class="font-semibold">{item.title}</span>
 							{item.status && (
-								<span class="rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300">
+								<span class="bg-gray-800 px-2 py-0.5 text-xs text-gray-300">
 									{statusLabel[item.status] ?? item.status}
 								</span>
 							)}

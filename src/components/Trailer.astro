@@ -1,6 +1,8 @@
 ---
 import type { CmsTrailer } from "../lib/site-content";
 import { getPublicMediaUrl } from "../modules/nikocms/media";
+import MediaSlot from "./MediaSlot.astro";
+import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
 	data?: CmsTrailer | null;
@@ -19,24 +21,13 @@ const posterUrl = data?.posterImage ? getPublicMediaUrl(data.posterImage) : unde
 			class="mx-auto max-w-site-prose px-6 py-16"
 			{...isAdmin ? { "data-cms-collection": "trailer" } : {}}
 		>
-			{data.heading && (
-				<div class="mb-8 flex flex-col items-center gap-3" data-reveal>
-					<h2 class="text-center text-2xl font-bold">{data.heading}</h2>
-					<span class="h-0.5 w-10 rounded-full bg-brand-400" aria-hidden="true" />
-				</div>
-			)}
-			<video
-				class="w-full rounded-lg"
-				autoplay
-				muted
-				loop
-				playsinline
-				preload="metadata"
-				poster={posterUrl}
-				data-reveal
-			>
-				<source src={videoUrl} type="video/mp4" />
-			</video>
+			{data.heading && <SectionHeading kicker="Trailer" heading={data.heading} center />}
+			<div class="relative aspect-video w-full" data-reveal>
+				<MediaSlot src={posterUrl} class="absolute inset-0 h-full w-full" />
+				<video class="absolute inset-0 h-full w-full" autoplay muted loop playsinline preload="metadata">
+					<source src={videoUrl} type="video/mp4" />
+				</video>
+			</div>
 			{data.caption && <p class="mt-3 text-center text-sm text-gray-400">{data.caption}</p>}
 		</section>
 	)

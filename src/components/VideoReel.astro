@@ -2,6 +2,7 @@
 import type { YoutubeFeedVideo } from "../lib/youtube";
 import { getPublicMediaUrl } from "../modules/nikocms/media";
 import Icon from "./Icon.astro";
+import MediaSlot from "./MediaSlot.astro";
 
 interface Props {
 	reelId: string;
@@ -22,22 +23,26 @@ const {
 	channelName,
 	channelAvatar,
 } = Astro.props;
+
+function formatPublishedDate(publishedAt: string) {
+	if (!publishedAt) return null;
+	return new Date(publishedAt).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+}
 ---
 
 {
 	videos.length > 0 && (
 		<div data-reveal class="flex flex-col gap-6 md:flex-row md:items-center">
 			{
-				(channelAvatar || channelName) && (
+				channelName && (
 					<div class="flex shrink-0 flex-row items-center gap-3 md:w-36 md:flex-col md:justify-center md:text-center">
-						{channelAvatar && (
-							<img
-								src={getPublicMediaUrl(channelAvatar)}
-								alt={channelName || "Channel avatar"}
-								class="h-16 w-16 rounded-full object-cover md:h-20 md:w-20"
-							/>
-						)}
-						{channelName && <p class="font-semibold">{channelName}</p>}
+						<MediaSlot
+							src={channelAvatar ? getPublicMediaUrl(channelAvatar) : null}
+							alt={channelName}
+							icon="tabler:user"
+							class="h-16 w-16 rounded-full md:h-20 md:w-20"
+						/>
+						<p class="font-semibold">{channelName}</p>
 					</div>
 				)
 			}
@@ -69,14 +74,19 @@ const {
 							href={`https://www.youtube.com/watch?v=${video.id}`}
 							target="_blank"
 							rel="noreferrer"
-							class="group w-64 shrink-0 snap-start"
+							class="group w-64 shrink-0 snap-start overflow-hidden bg-surface"
 						>
-							<img
+							<MediaSlot
 								src={video.thumbnailUrl}
 								alt=""
-								class="aspect-video w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-105"
+								class="aspect-video w-full transition-transform duration-300 group-hover:scale-105"
 							/>
-							<p class="mt-2 text-sm font-medium group-hover:text-brand-400">{video.title}</p>
+							<div class="p-3">
+								<p class="text-sm font-medium group-hover:text-brand-400">{video.title}</p>
+								{formatPublishedDate(video.publishedAt) && (
+									<p class="mt-1 text-xs text-gray-500">{formatPublishedDate(video.publishedAt)}</p>
+								)}
+							</div>
 						</a>
 					))}
 				</div>
@@ -85,7 +95,7 @@ const {
 						href={viewAllUrl}
 						target="_blank"
 						rel="noreferrer"
-						class="mt-4 inline-block rounded-md border border-gray-700 px-4 py-2 text-sm transition-colors hover:border-gray-500"
+						class="mt-4 inline-block border border-gray-700 px-4 py-2 text-sm transition-colors hover:border-gray-500"
 					>
 						{viewAllLabel}
 					</a>

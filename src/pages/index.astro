@@ -7,7 +7,6 @@ import Footer from "../components/Footer.astro";
 import Gallery from "../components/Gallery.astro";
 import Hero from "../components/Hero.astro";
 import Pricing from "../components/Pricing.astro";
-import Roadmap from "../components/Roadmap.astro";
 import Trailer from "../components/Trailer.astro";
 import YouTubeLatest from "../components/YouTubeLatest.astro";
 import Layout from "../layouts/Layout.astro";
@@ -31,19 +30,15 @@ const {
 	about,
 	features,
 	gallery,
-	roadmap,
 	youtube: youtubeChannels,
 	support,
 	faq,
 	pricing,
 	socialLinks,
 } = content;
-const primaryVideos = youtubeChannels?.primaryPlaylistId
-	? await fetchPlaylistVideos(youtubeChannels.primaryPlaylistId)
-	: await fetchLatestVideos(youtubeChannels?.primaryChannelId);
-const secondaryVideos = youtubeChannels?.secondaryPlaylistId
-	? await fetchPlaylistVideos(youtubeChannels.secondaryPlaylistId)
-	: await fetchLatestVideos(youtubeChannels?.secondaryChannelId);
+const videos = youtubeChannels?.playlistId
+	? await fetchPlaylistVideos(youtubeChannels.playlistId)
+	: await fetchLatestVideos(youtubeChannels?.channelId);
 
 const videoObjectNode = trailer ? buildVideoObjectNode(trailer) : null;
 
@@ -57,15 +52,14 @@ const jsonLd = [
 ];
 ---
 
-<Layout title="Football Rewritten" jsonLd={jsonLd}>
+<Layout title="Football Rewritten" jsonLd={jsonLd} heroCtaLabel={hero?.ctaLabel} heroCtaUrl={hero?.ctaUrl}>
 	<Hero data={hero} support={support} {isAdmin} />
 	<Trailer data={trailer} {isAdmin} />
 	<About data={about} {isAdmin} />
 	<Gallery items={gallery} {isAdmin} />
 	<Features items={features} {isAdmin} />
-	<Roadmap items={roadmap} {isAdmin} />
-	<YouTubeLatest data={youtubeChannels} primaryVideos={primaryVideos} secondaryVideos={secondaryVideos} {isAdmin} />
-	<Pricing items={pricing} {isAdmin} />
-	<FAQ items={faq} support={support} {isAdmin} />
+	<YouTubeLatest data={youtubeChannels} {videos} {isAdmin} />
+	<Pricing items={pricing} {support} {isAdmin} />
+	<FAQ items={faq} {isAdmin} />
 	<Footer links={socialLinks} {isAdmin} />
 </Layout>

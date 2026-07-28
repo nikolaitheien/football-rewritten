@@ -21,8 +21,8 @@ const iconNames: Record<string, string> = {
 
 const navLinks = [
 	{ label: "About", href: "#about" },
-	{ label: "Features", href: "#features" },
 	{ label: "Gallery", href: "#gallery" },
+	{ label: "Features", href: "#features" },
 	{ label: "Videos", href: "#videos" },
 	{ label: "Pricing", href: "#pricing" },
 	{ label: "FAQ", href: "#faq" },
@@ -32,9 +32,9 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-gray-800" {...isAdmin ? { "data-cms-collection": "socialLinks" } : {}}>
-	<div class="mx-auto grid max-w-site gap-10 px-6 py-16 sm:grid-cols-3">
+	<div class="mx-auto grid max-w-site gap-10 px-6 py-16 sm:grid-cols-[2fr_1fr_1fr]">
 		<div>
-			<p class="text-lg font-bold">Football Rewritten</p>
+			<p class="font-display text-lg uppercase">Football Rewritten</p>
 			<p class="mt-2 text-sm text-gray-400">
 				A football management game rebuilt from the ground up.
 			</p>

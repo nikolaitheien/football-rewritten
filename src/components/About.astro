@@ -1,6 +1,8 @@
 ---
 import type { CmsAbout } from "../lib/site-content";
 import { getPublicMediaUrl } from "../modules/nikocms/media";
+import MediaSlot from "./MediaSlot.astro";
+import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
 	data?: CmsAbout | null;
@@ -9,55 +11,29 @@ interface Props {
 
 const { data, isAdmin = false } = Astro.props;
 
-const statColors = ["text-brand-400", "text-accent-400", "text-sky-400"];
-const stats = (data?.stats ?? []).flatMap((stat) => (stat?.value ? [stat] : []));
 const photoUrl = data?.photo ? getPublicMediaUrl(data.photo) : null;
+const bioParagraphs = (data?.bio ?? "").split(/\n{2,}/).filter(Boolean);
 ---
 
 {
 	data && (
 		<section
 			id="about"
-			class="mx-auto max-w-site px-6 py-16"
+			class="mx-auto max-w-site px-6 py-20"
 			{...isAdmin ? { "data-cms-collection": "about" } : {}}
 		>
-			{data.heading && (
-				<div class="mb-10 flex flex-col items-center gap-3" data-reveal>
-					<h2 class="text-center text-2xl font-bold">{data.heading}</h2>
-					<span class="h-0.5 w-10 rounded-full bg-brand-400" aria-hidden="true" />
+			<div class="grid gap-12 md:grid-cols-2 md:items-center">
+				<div data-reveal>
+					<MediaSlot src={photoUrl} class="aspect-4/3 w-full" />
 				</div>
-			)}
-			<div class="grid gap-10 md:grid-cols-[2fr_1fr] md:items-start">
-				<div
-					class="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-start sm:text-left"
-					data-reveal
-				>
-					{photoUrl && (
-						<img
-							src={photoUrl}
-							alt=""
-							class="h-24 w-24 shrink-0 rounded-full object-cover"
-						/>
-					)}
-					{data.bio && <p class="text-gray-400">{data.bio}</p>}
-				</div>
-				{stats.length > 0 && (
-					<div
-						class="flex flex-col divide-y divide-gray-800 rounded-lg border border-gray-800 bg-white/2"
-						data-reveal
-					>
-						{stats.map((stat, index) => (
-							<div class="flex items-center justify-between gap-4 px-5 py-3.5">
-								{stat.label && (
-									<span class="text-xs uppercase tracking-wide text-gray-500">{stat.label}</span>
-								)}
-								<span class={`shrink-0 text-xl font-bold ${statColors[index % statColors.length]}`}>
-									{stat.value}
-								</span>
-							</div>
+				<div data-reveal>
+					<SectionHeading kicker="About" heading={data.heading || "About the Project"} class="mb-6" />
+					<div class="flex flex-col gap-4 text-gray-400">
+						{bioParagraphs.map((paragraph) => (
+							<p>{paragraph}</p>
 						))}
 					</div>
-				)}
+				</div>
 			</div>
 		</section>
 	)

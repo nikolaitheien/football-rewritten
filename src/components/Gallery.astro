@@ -2,6 +2,8 @@
 import type { CmsGalleryItem } from "../lib/site-content";
 import { getPublicMediaUrl } from "../modules/nikocms/media";
 import Icon from "./Icon.astro";
+import MediaSlot from "./MediaSlot.astro";
+import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
 	items: CmsGalleryItem[];
@@ -22,27 +24,24 @@ items
 	items.length > 0 && (
 		<section
 			id="gallery"
-			class="mx-auto max-w-site px-6 py-16"
+			class="mx-auto max-w-site px-6 py-20"
 			{...isAdmin ? { "data-cms-collection": "gallery" } : {}}
 		>
-			<div class="mb-8 flex flex-col items-center gap-3" data-reveal>
-				<h2 class="text-center text-2xl font-bold">Gallery</h2>
-				<span class="h-0.5 w-10 rounded-full bg-brand-400" aria-hidden="true" />
-			</div>
+			<SectionHeading kicker="Gallery" heading="Screenshots & Media" />
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{items.map((item) =>
 					item.image ? (
 						<button
 							type="button"
-							class="group relative overflow-hidden rounded-lg"
+							class="group relative overflow-hidden"
 							data-gallery-trigger
 							data-index={imageIndexByItem.get(item)}
 							data-reveal
 						>
-							<img
+							<MediaSlot
 								src={getPublicMediaUrl(item.image)}
 								alt={item.alt}
-								class="aspect-video w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-105"
+								class="aspect-video w-full transition-transform duration-300 group-hover:scale-105"
 							/>
 							<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
 								<Icon name="tabler:zoom-in" class="h-8 w-8 text-white" />
@@ -50,20 +49,12 @@ items
 							{item.caption && <span class="sr-only">{item.caption}</span>}
 						</button>
 					) : (
-						<div
-							class="flex aspect-video w-full items-center justify-center rounded-lg border border-dashed border-gray-700 text-sm text-gray-500"
-							data-reveal
-						>
-							{item.caption || "Coming soon"}
-						</div>
+						<MediaSlot class="aspect-video w-full" data-reveal />
 					),
 				)}
 			</div>
 
-			<dialog
-				id="gallery-lightbox"
-				class="max-w-3xl rounded-lg bg-zinc-900 p-0 backdrop:bg-black/80"
-			>
+			<dialog id="gallery-lightbox" class="max-w-3xl bg-zinc-900 p-0 backdrop:bg-black/80">
 				<div class="relative">
 					<button
 						type="button"
@@ -93,7 +84,7 @@ items
 						data-gallery-image
 						src=""
 						alt=""
-						class="max-h-[80vh] w-full rounded-lg object-contain"
+						class="max-h-[80vh] w-full object-contain"
 					/>
 					<p data-gallery-caption class="p-4 text-sm text-gray-400" />
 				</div>

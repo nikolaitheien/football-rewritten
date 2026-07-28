@@ -1,4 +1,13 @@
 ---
+import Icon from "./Icon.astro";
+
+interface Props {
+	ctaLabel?: string;
+	ctaUrl?: string;
+}
+
+const { ctaLabel, ctaUrl } = Astro.props;
+
 const navLinks = [
 	{ label: "About", href: "#about" },
 	{ label: "Gallery", href: "#gallery" },
@@ -12,20 +21,27 @@ const navLinks = [
 <div data-nav-sentinel class="h-px w-full"></div>
 <header
 	data-site-nav
-	class="sticky top-0 z-50 border-b border-transparent bg-black/80 backdrop-blur transition-[border-color,box-shadow] duration-200"
+	class="sticky top-0 z-50 border-b border-transparent bg-page/80 backdrop-blur transition-[border-color,box-shadow] duration-200"
 >
-	<div class="mx-auto flex max-w-site items-center justify-between px-6 py-4">
+	<div class="mx-auto flex max-w-site items-center gap-6 px-6 py-4">
 		<a href="#hero" class="flex items-center gap-2">
-			<img src="/apple-touch-icon.png" alt="Football Rewritten" class="h-8 w-8 rounded-md" />
-			<span class="font-display text-lg font-bold">Football Rewritten</span>
+			<img src="/apple-touch-icon.png" alt="Football Rewritten" class="h-8 w-8" />
+			<span class="font-display text-lg uppercase">Football Rewritten</span>
 		</a>
-		<nav class="hidden gap-6 sm:flex">
+		<nav class="ml-auto hidden gap-6 sm:flex">
 			{navLinks.map((link) => (
 				<a href={link.href} class="text-sm text-gray-400 transition-colors hover:text-brand-400">
 					{link.label}
 				</a>
 			))}
 		</nav>
+		<a
+			href={ctaUrl || "#"}
+			class="ml-auto flex shrink-0 items-center gap-2 bg-brand-500 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-brand-400 sm:ml-0"
+		>
+			<Icon name="tabler:brand-steam" class="h-4 w-4" />
+			{ctaLabel || "Wishlist on Steam"}
+		</a>
 	</div>
 </header>
 
