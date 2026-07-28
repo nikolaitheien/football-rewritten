@@ -1,12 +1,13 @@
 ---
-import { Icon } from "astro-icon/components";
-import type { CmsFeatureItem } from "../lib/data";
+import type { CmsFeatureItem } from "../lib/site-content";
+import Icon from "./Icon.astro";
 
 interface Props {
 	items: CmsFeatureItem[];
+	isAdmin?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, isAdmin = false } = Astro.props;
 
 const groups: { status: string; label: string; icon: string }[] = [
 	{ status: "available", label: "Available Now", icon: "tabler:circle-check" },
@@ -17,10 +18,15 @@ const groups: { status: string; label: string; icon: string }[] = [
 
 {
 	items.length > 0 && (
-		<section id="features" class="mx-auto max-w-site px-6 py-16">
-			<h2 class="mb-8 text-center text-2xl font-bold" data-reveal>
-				Features
-			</h2>
+		<section
+			id="features"
+			class="mx-auto max-w-site px-6 py-16"
+			{...isAdmin ? { "data-cms-collection": "features" } : {}}
+		>
+			<div class="mb-8 flex flex-col items-center gap-3" data-reveal>
+				<h2 class="text-center text-2xl font-bold">Features</h2>
+				<span class="h-0.5 w-10 rounded-full bg-brand-400" aria-hidden="true" />
+			</div>
 			<div class="flex flex-col gap-10">
 				{groups.map(({ status, label, icon }) => {
 					const groupItems = items.filter((item) => item.status === status);

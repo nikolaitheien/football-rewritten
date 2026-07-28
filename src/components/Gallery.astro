@@ -1,12 +1,13 @@
 ---
-import { Icon } from "astro-icon/components";
-import type { CmsGalleryItem } from "../lib/data";
+import type { CmsGalleryItem } from "../lib/site-content";
+import Icon from "./Icon.astro";
 
 interface Props {
 	items: CmsGalleryItem[];
+	isAdmin?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, isAdmin = false } = Astro.props;
 
 const imageIndexByItem = new Map<CmsGalleryItem, number>();
 items
@@ -18,10 +19,15 @@ items
 
 {
 	items.length > 0 && (
-		<section id="gallery" class="mx-auto max-w-site px-6 py-16">
-			<h2 class="mb-8 text-center text-2xl font-bold" data-reveal>
-				Gallery
-			</h2>
+		<section
+			id="gallery"
+			class="mx-auto max-w-site px-6 py-16"
+			{...isAdmin ? { "data-cms-collection": "gallery" } : {}}
+		>
+			<div class="mb-8 flex flex-col items-center gap-3" data-reveal>
+				<h2 class="text-center text-2xl font-bold">Gallery</h2>
+				<span class="h-0.5 w-10 rounded-full bg-brand-400" aria-hidden="true" />
+			</div>
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{items.map((item) =>
 					item.image ? (

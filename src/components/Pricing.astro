@@ -1,12 +1,13 @@
 ---
-import { Icon } from "astro-icon/components";
-import type { CmsPricingItem } from "../lib/data";
+import type { CmsPricingItem } from "../lib/site-content";
+import Icon from "./Icon.astro";
 
 interface Props {
 	items: CmsPricingItem[];
+	isAdmin?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, isAdmin = false } = Astro.props;
 
 const iconNames: Record<string, string> = {
 	patreon: "tabler:brand-patreon",
@@ -16,10 +17,15 @@ const iconNames: Record<string, string> = {
 
 {
 	items.length > 0 && (
-		<section id="pricing" class="mx-auto max-w-site px-6 py-16">
-			<h2 class="mb-8 text-center text-2xl font-bold" data-reveal>
-				Pricing
-			</h2>
+		<section
+			id="pricing"
+			class="mx-auto max-w-site px-6 py-16"
+			{...isAdmin ? { "data-cms-collection": "pricing" } : {}}
+		>
+			<div class="mb-8 flex flex-col items-center gap-3" data-reveal>
+				<h2 class="text-center text-2xl font-bold">Pricing</h2>
+				<span class="h-0.5 w-10 rounded-full bg-brand-400" aria-hidden="true" />
+			</div>
 			<div class="grid gap-6 sm:grid-cols-3">
 				{items.map((item) => (
 					<div

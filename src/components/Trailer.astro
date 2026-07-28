@@ -1,17 +1,27 @@
 ---
-import type { CmsTrailer } from "../lib/data";
+import type { CmsTrailer } from "../lib/site-content";
 
 interface Props {
 	data?: CmsTrailer | null;
+	isAdmin?: boolean;
 }
 
-const { data } = Astro.props;
+const { data, isAdmin = false } = Astro.props;
 ---
 
 {
 	data?.videoUrl && (
-		<section id="trailer" class="mx-auto max-w-site-prose px-6 py-16">
-			{data.heading && <h2 class="mb-8 text-center text-2xl font-bold">{data.heading}</h2>}
+		<section
+			id="trailer"
+			class="mx-auto max-w-site-prose px-6 py-16"
+			{...isAdmin ? { "data-cms-collection": "trailer" } : {}}
+		>
+			{data.heading && (
+				<div class="mb-8 flex flex-col items-center gap-3">
+					<h2 class="text-center text-2xl font-bold">{data.heading}</h2>
+					<span class="h-0.5 w-10 rounded-full bg-brand-400" aria-hidden="true" />
+				</div>
+			)}
 			<video
 				class="w-full rounded-lg"
 				autoplay

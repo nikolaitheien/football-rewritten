@@ -42,10 +42,32 @@ const {
 			)
 		}
 	</head>
-	<body class="bg-black text-white font-sans">
-		<Nav />
-		<slot />
+	<body
+		class="bg-black text-white font-sans"
+		class:list={{
+			"pt-12 transition-[padding] duration-200 ease-out motion-reduce:transition-none": Astro.locals.isAdmin,
+		}}
+	>
+		<div data-site-content class:list={{ "lg:mr-128": Astro.locals.isAdmin }}>
+			<Nav />
+			<slot />
+		</div>
+
+		<div
+			id="nikocms-shell-root"
+			data-admin-shell
+			data-admin-authenticated={Astro.locals.isAdmin ? "true" : "false"}
+		>
+		</div>
+
 		<script src="../scripts/reveal.ts"></script>
+		{
+			Astro.locals.isAdmin && (
+				<script>
+					import "../lib/admin-loader";
+				</script>
+			)
+		}
 	</body>
 </html>
 

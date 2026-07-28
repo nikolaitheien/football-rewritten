@@ -1,6 +1,0 @@
-{
-  "title": "Controller-Ready Animation Blending",
-  "description": "The old system for shooting, dribbling, tackling, passing, and crossing relied on triggering fixed animations and hoping the timing lined up — it's being rebuilt from scratch on the same blended pose-search system that already powers running, so play feels responsive whether you're on a controller or watching AI vs AI.",
-  "status": "in-development",
-  "order": 7
-}

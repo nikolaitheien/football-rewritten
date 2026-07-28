@@ -1,0 +1,30 @@
+---
+/**
+ * Minimal inline-SVG icon component, replacing astro-icon. astro-icon's
+ * virtual-module-based Icon component is incompatible with @astrojs/cloudflare's
+ * workerd-based `astro dev` runtime (crashes with "module is not defined" the
+ * moment it's rendered — a known upstream gap, not fixable via config). Since
+ * we only ever draw from the Tabler set (already an installed dependency via
+ * @iconify-json/tabler), inlining the SVG body directly sidesteps the virtual
+ * module entirely and has zero runtime dependency footprint.
+ */
+import tablerIcons from "@iconify-json/tabler/icons.json";
+
+interface Props {
+	name: string;
+	class?: string;
+}
+
+const { name, class: className, ...rest } = Astro.props;
+const iconName = name.replace(/^tabler:/, "");
+const icon = tablerIcons.icons[iconName as keyof typeof tablerIcons.icons];
+
+if (!icon) {
+	throw new Error(`Unknown icon "${name}" — not found in the Tabler icon set.`);
+}
+
+const width = "width" in icon ? icon.width : tablerIcons.width;
+const height = "height" in icon ? icon.height : tablerIcons.height;
+---
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${width} ${height}`} class={className} {...rest} set:html={icon.body} />

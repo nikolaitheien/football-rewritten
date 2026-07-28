@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "football-rewritten",
+  "compatibility_date": "2026-07-28",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    // Cloudflare Access self-hosted Application scoped to
+    // football-rewritten.nikolaitheien.workers.dev/admin — see
+    // nikocms/auth/access.ts and src/pages/admin.ts. Same Zero Trust team
+    // as sandra-portfolio (one team per account).
+    "ACCESS_TEAM_DOMAIN": "https://white-tree-326b.cloudflareaccess.com",
+    "ADMIN_EMAILS": "nikolaitheien@gmail.com",
+    "POLICY_AUD": "be8eb40cd80a863c8fb11fa7ca78aa9ed93eb092e967b1d02092b24cf4959650"
+  },
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "football-rewritten-cms",
+      "database_id": "8d60034f-570f-48b9-ac8a-2c59101b34e6",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "football-rewritten-media",
+      "remote": true
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "541aa538a0274731bdc2bb895a4b389c"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

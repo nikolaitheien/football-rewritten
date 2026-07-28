@@ -16,6 +16,7 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.production
+.dev.vars*
 
 # macOS-specific files
 .DS_Store
@@ -23,9 +24,5 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# tina
-tina/__generated__/
-public/admin/
-
-# dev video
-public/videos/
+# wrangler local state
+.wrangler/

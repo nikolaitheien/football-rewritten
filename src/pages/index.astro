@@ -1,4 +1,5 @@
 ---
+import { env } from "cloudflare:workers";
 import About from "../components/About.astro";
 import FAQ from "../components/FAQ.astro";
 import Features from "../components/Features.astro";
@@ -6,23 +7,9 @@ import Footer from "../components/Footer.astro";
 import Gallery from "../components/Gallery.astro";
 import Hero from "../components/Hero.astro";
 import Pricing from "../components/Pricing.astro";
-import Roadmap from "../components/Roadmap.astro";
 import Trailer from "../components/Trailer.astro";
 import YouTubeLatest from "../components/YouTubeLatest.astro";
 import Layout from "../layouts/Layout.astro";
-import {
-	getAbout,
-	getHero,
-	getSupport,
-	getTrailer,
-	getYoutubeChannels,
-	listFaq,
-	listFeatures,
-	listGallery,
-	listPricing,
-	listRoadmap,
-	listSocialLinks,
-} from "../lib/data";
 import {
 	buildFaqPageNode,
 	buildOrganizationNode,
@@ -31,25 +18,20 @@ import {
 	buildVideoObjectNode,
 	buildWebSiteNode,
 } from "../lib/json-ld";
+import { getSiteContent } from "../lib/site-content";
 import { fetchLatestVideos, fetchPlaylistVideos } from "../lib/youtube";
 
-const hero = (await getHero()).data?.hero;
-const trailer = (await getTrailer()).data?.trailer;
-const about = (await getAbout()).data?.about;
-const features = await listFeatures();
-const gallery = await listGallery();
-const roadmap = await listRoadmap();
-const youtubeChannels = (await getYoutubeChannels()).data?.youtube;
+const isAdmin = Astro.locals.isAdmin ?? false;
+
+const content = await getSiteContent(env.DB, { preview: isAdmin });
+const { hero, trailer, about, features, gallery, youtube: youtubeChannels, support, faq, pricing, socialLinks } =
+	content;
 const primaryVideos = youtubeChannels?.primaryPlaylistId
 	? await fetchPlaylistVideos(youtubeChannels.primaryPlaylistId)
 	: await fetchLatestVideos(youtubeChannels?.primaryChannelId);
 const secondaryVideos = youtubeChannels?.secondaryPlaylistId
 	? await fetchPlaylistVideos(youtubeChannels.secondaryPlaylistId)
 	: await fetchLatestVideos(youtubeChannels?.secondaryChannelId);
-const support = (await getSupport()).data?.support;
-const faq = await listFaq();
-const pricing = await listPricing();
-const socialLinks = await listSocialLinks();
 
 const videoObjectNode = trailer ? buildVideoObjectNode(trailer) : null;
 
@@ -64,14 +46,13 @@ const jsonLd = [
 ---
 
 <Layout title="Football Rewritten" jsonLd={jsonLd}>
-	<Hero data={hero} support={support} />
-	<Trailer data={trailer} />
-	<About data={about} />
-	<Features items={features} />
-	<Gallery items={gallery} />
-	<Roadmap items={roadmap} />
-	<YouTubeLatest data={youtubeChannels} primaryVideos={primaryVideos} secondaryVideos={secondaryVideos} />
-	<Pricing items={pricing} />
-	<FAQ items={faq} />
-	<Footer links={socialLinks} />
+	<Hero data={hero} support={support} {isAdmin} />
+	<Trailer data={trailer} {isAdmin} />
+	<About data={about} {isAdmin} />
+	<Gallery items={gallery} {isAdmin} />
+	<Features items={features} {isAdmin} />
+	<YouTubeLatest data={youtubeChannels} primaryVideos={primaryVideos} secondaryVideos={secondaryVideos} {isAdmin} />
+	<Pricing items={pricing} {isAdmin} />
+	<FAQ items={faq} support={support} {isAdmin} />
+	<Footer links={socialLinks} {isAdmin} />
 </Layout>

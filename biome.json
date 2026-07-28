@@ -9,9 +9,8 @@
     "ignoreUnknown": false,
     "includes": [
       "**",
-      "!tina/__generated__",
-      "!tina/tina-lock.json",
-      "!public/admin",
+      "!legacy",
+      "!worker-configuration.d.ts",
       "!pnpm-lock.yaml"
     ]
   },

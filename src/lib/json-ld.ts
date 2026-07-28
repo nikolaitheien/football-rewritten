@@ -10,7 +10,7 @@ import type {
   CmsGalleryItem,
   CmsSocialLink,
   CmsTrailer,
-} from "./data";
+} from "./site-content";
 
 // Placeholder — swap for the real production domain once it's finalized.
 export const SITE_URL = "https://footballrewritten.example";
@@ -21,7 +21,7 @@ const PERSON_ID = `${SITE_URL}/#person-geografifa`;
 const VIDEOGAME_ID = `${SITE_URL}/#videogame`;
 const TRAILER_ID = `${SITE_URL}/#trailer`;
 
-// Tina image fields store a path relative to the public root (e.g. "/uploads/x.png").
+// Image fields store a same-origin /media/<key> path (served from R2, see src/pages/media/[...key].ts).
 function absoluteMediaUrl(path: string) {
   return path.startsWith("http") ? path : `${SITE_URL}${path}`;
 }

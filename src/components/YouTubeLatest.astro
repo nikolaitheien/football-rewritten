@@ -1,5 +1,5 @@
 ---
-import type { CmsYoutubeChannels } from "../lib/data";
+import type { CmsYoutubeChannels } from "../lib/site-content";
 import type { YoutubeFeedVideo } from "../lib/youtube";
 import VideoReel from "./VideoReel.astro";
 
@@ -7,14 +7,23 @@ interface Props {
 	data?: CmsYoutubeChannels | null;
 	primaryVideos: YoutubeFeedVideo[];
 	secondaryVideos: YoutubeFeedVideo[];
+	isAdmin?: boolean;
 }
 
-const { data, primaryVideos, secondaryVideos } = Astro.props;
+const { data, primaryVideos, secondaryVideos, isAdmin = false } = Astro.props;
 ---
 
 {
 	data && (
-		<section id="videos" class="mx-auto max-w-site px-6 py-16">
+		<section
+			id="videos"
+			class="mx-auto max-w-site px-6 py-16"
+			{...isAdmin ? { "data-cms-collection": "youtube" } : {}}
+		>
+			<div class="mb-10 flex flex-col items-center gap-3" data-reveal>
+				<h2 class="text-center text-2xl font-bold">Videos</h2>
+				<span class="h-0.5 w-10 rounded-full bg-brand-400" aria-hidden="true" />
+			</div>
 			<div class="flex flex-col gap-12">
 				<VideoReel
 					reelId="reel-primary"

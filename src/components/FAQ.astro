@@ -1,39 +1,69 @@
 ---
-import { Icon } from "astro-icon/components";
-import type { CmsFaqItem } from "../lib/data";
+import type { CmsFaqItem, CmsSupport } from "../lib/site-content";
+import Icon from "./Icon.astro";
 
 interface Props {
 	items: CmsFaqItem[];
+	support?: CmsSupport | null;
+	isAdmin?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, support, isAdmin = false } = Astro.props;
 ---
 
 {
 	items.length > 0 && (
-		<section id="faq" class="mx-auto max-w-site-prose px-6 py-16">
-			<h2 class="mb-8 text-center text-2xl font-bold" data-reveal>
-				Frequently Asked Questions
-			</h2>
-			<div class="flex flex-col gap-3" data-faq-group>
-				{items.map((item) => (
-					<div class="rounded-lg border border-gray-700" data-reveal>
-						<button
-							type="button"
-							class="flex w-full items-center justify-between gap-4 p-4 text-left font-semibold"
-							aria-expanded="false"
-							data-faq-trigger
-						>
-							{item.question}
-							<Icon name="tabler:chevron-down" class="h-5 w-5 shrink-0 transition-transform" data-faq-icon />
-						</button>
-						<div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out" data-faq-panel>
-							<div class="overflow-hidden">
-								<p class="px-4 pb-4 text-sm text-gray-400">{item.answer}</p>
+		<section
+			id="faq"
+			class="mx-auto max-w-site px-6 py-16"
+			{...isAdmin ? { "data-cms-collection": "faq" } : {}}
+		>
+			<div class="grid gap-10 md:grid-cols-[0.9fr_1.1fr] md:items-start">
+				<div class="flex flex-col items-center gap-6 text-center md:sticky md:top-24" data-reveal>
+					<div class="flex flex-col items-center gap-3">
+						<h2 class="text-2xl font-bold">Frequently Asked Questions</h2>
+						<span class="h-0.5 w-10 rounded-full bg-brand-400" aria-hidden="true" />
+					</div>
+					{support && (support.discordNote || support.patreonUrl) && (
+						<div class="rounded-lg border border-gray-800 bg-white/2 p-6">
+							<p class="font-semibold">Still have questions?</p>
+							{support.discordNote && (
+								<p class="mt-2 text-sm text-gray-400">{support.discordNote}</p>
+							)}
+							{support.patreonUrl && (
+								<a
+									href={support.patreonUrl}
+									target="_blank"
+									rel="noreferrer"
+									class="mt-4 inline-flex items-center gap-2 rounded-md bg-brand-500 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-brand-400"
+								>
+									<Icon name="tabler:brand-patreon" class="h-4 w-4" />
+									Join on Patreon
+								</a>
+							)}
+						</div>
+					)}
+				</div>
+				<div class="flex flex-col gap-3" data-faq-group>
+					{items.map((item) => (
+						<div class="rounded-lg border border-gray-700" data-reveal>
+							<button
+								type="button"
+								class="flex w-full items-center justify-between gap-4 p-4 text-left font-semibold"
+								aria-expanded="false"
+								data-faq-trigger
+							>
+								{item.question}
+								<Icon name="tabler:chevron-down" class="h-5 w-5 shrink-0 transition-transform" data-faq-icon />
+							</button>
+							<div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out" data-faq-panel>
+								<div class="overflow-hidden">
+									<p class="px-4 pb-4 text-sm text-gray-400">{item.answer}</p>
+								</div>
 							</div>
 						</div>
-					</div>
-				))}
+					))}
+				</div>
 			</div>
 		</section>
 	)

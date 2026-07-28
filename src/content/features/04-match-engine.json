@@ -1,6 +1,0 @@
-{
-  "title": "Motion-Matched Match Engine",
-  "description": "A full 3D match engine built on motion matching and hundreds of custom-captured animations for passing, shooting, tackling, dribbling, and goalkeeping, with inverse kinematics so feet and hands actually reach for the ball instead of clipping through it.",
-  "status": "available",
-  "order": 4
-}

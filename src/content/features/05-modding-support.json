@@ -1,6 +1,0 @@
-{
-  "title": "Deep Modding Support",
-  "description": "Scoreboards are just HTML and CSS with a handful of defined variables, so anyone can reskin them. Kits, players, referees, and crowds all use swappable textures, and fictional or custom nations can be added through the same in-house database editor used to build the game's world.",
-  "status": "available",
-  "order": 5
-}
