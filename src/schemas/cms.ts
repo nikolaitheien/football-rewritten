@@ -1,7 +1,6 @@
 import type { z } from "astro/zod";
 import {
   boolean,
-  datetime,
   defineCollection,
   defineSchema,
   enumField,
@@ -24,11 +23,10 @@ import {
  * nikocms's AdminSidebar, which iterates schema.collections as-is) — kept in
  * the same top-to-bottom order as the sections actually render on the page
  * (src/pages/index.astro) so the sidebar reads as a table of contents for the
- * page. `support`, `socialLinks`, and `roadmap` are the exceptions: they're
- * site-wide settings/data rather than a single on-page section (support's
- * fields surface inside Hero + FAQ, socialLinks feeds the Footer, and roadmap
- * is modeled but deliberately unmounted from the page for now) — grouped at
- * the end rather than interleaved with the sections they partially touch.
+ * page. `socialLinks` is the exception: it's site-wide settings/data rather
+ * than a single on-page section (it feeds both the Footer and Hero's
+ * Patreon button) — grouped at the end rather than interleaved with the
+ * sections it partially touches.
  */
 export const cmsSchema = defineSchema({
   hero: defineCollection({
@@ -85,6 +83,10 @@ export const cmsSchema = defineSchema({
         label: "Status",
         default: "planned",
       }),
+      highlights: repeater(text({ maxLength: 100 }), {
+        label: "Highlights (flagship card only)",
+        maxItems: 5,
+      }),
     },
   }),
 
@@ -92,8 +94,6 @@ export const cmsSchema = defineSchema({
     mode: "singleton",
     fields: {
       description: textarea({ label: "Description", maxLength: 300 }),
-      channelName: text({ label: "Channel Name", maxLength: 120 }),
-      channelAvatar: image({ label: "Channel Avatar" }),
       channelId: text({
         label: "Channel ID",
         required: true,
@@ -137,20 +137,6 @@ export const cmsSchema = defineSchema({
     },
   }),
 
-  support: defineCollection({
-    mode: "singleton",
-    group: "settings",
-    fields: {
-      heading: text({ label: "Heading", maxLength: 120 }),
-      description: textarea({ label: "Description", maxLength: 2_000 }),
-      patreonUrl: text({
-        label: "Patreon URL",
-        required: true,
-        maxLength: 2048,
-      }),
-    },
-  }),
-
   socialLinks: defineCollection({
     mode: "list",
     itemLabelField: "platform",
@@ -158,6 +144,7 @@ export const cmsSchema = defineSchema({
     fields: {
       platform: enumField(
         [
+          "patreon",
           "twitter",
           "discord",
           "youtube",
@@ -169,20 +156,6 @@ export const cmsSchema = defineSchema({
         { label: "Platform", default: "other" },
       ),
       url: text({ label: "URL", required: true, maxLength: 2048 }),
-    },
-  }),
-
-  roadmap: defineCollection({
-    mode: "list",
-    itemLabelField: "title",
-    fields: {
-      title: text({ label: "Milestone Title", required: true, maxLength: 120 }),
-      description: textarea({ label: "Description", maxLength: 1_000 }),
-      status: enumField(["planned", "in-progress", "done"] as const, {
-        label: "Status",
-        default: "planned",
-      }),
-      date: datetime({ label: "Target Date" }),
     },
   }),
 });

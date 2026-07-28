@@ -26,9 +26,7 @@ const { data, videos, isAdmin = false } = Astro.props;
 				reelId="reel-primary"
 				videos={videos}
 				viewAllUrl={data.playlistUrl || data.channelUrl}
-				viewAllLabel={
-					data.playlistUrl ? "Watch the full playlist" : `View all on ${data.channelName || "YouTube"}`
-				}
+				viewAllLabel={data.playlistUrl ? "Watch the full playlist" : "View all on YouTube"}
 			/>
 		</section>
 	)

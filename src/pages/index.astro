@@ -31,7 +31,6 @@ const {
 	features,
 	gallery,
 	youtube: youtubeChannels,
-	support,
 	faq,
 	pricing,
 	socialLinks,
@@ -53,13 +52,13 @@ const jsonLd = [
 ---
 
 <Layout title="Football Rewritten" jsonLd={jsonLd} heroCtaLabel={hero?.ctaLabel} heroCtaUrl={hero?.ctaUrl}>
-	<Hero data={hero} support={support} {isAdmin} />
+	<Hero data={hero} {socialLinks} {isAdmin} />
 	<Trailer data={trailer} {isAdmin} />
 	<About data={about} {isAdmin} />
 	<Gallery items={gallery} {isAdmin} />
 	<Features items={features} {isAdmin} />
 	<YouTubeLatest data={youtubeChannels} {videos} {isAdmin} />
-	<Pricing items={pricing} {support} {isAdmin} />
+	<Pricing items={pricing} {isAdmin} />
 	<FAQ items={faq} {isAdmin} />
 	<Footer links={socialLinks} {isAdmin} />
 </Layout>

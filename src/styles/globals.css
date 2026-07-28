@@ -48,8 +48,8 @@
   /* Section width scale — change these two values to resize every section at
 	   once instead of editing max-w-* on each one individually. -site is for
 	   content-grid sections (gallery, features, pricing, videos, footer);
-	   -site-prose is for text-centric sections (hero, about, trailer, roadmap,
-	   faq), kept narrower for readability. */
+	   -site-prose is for text-centric sections (hero, about, trailer, faq),
+	   kept narrower for readability. */
   --container-site: var(--container-6xl);
   --container-site-prose: var(--container-4xl);
 }
