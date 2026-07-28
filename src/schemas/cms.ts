@@ -33,8 +33,7 @@ export const cmsSchema = defineSchema({
     mode: "singleton",
     fields: {
       heading: text({ label: "Heading", required: true, maxLength: 120 }),
-      subheading: textarea({ label: "Subheading", maxLength: 300 }),
-      tagline: textarea({ label: "Tagline (extra supporting line)", maxLength: 200 }),
+      subheading: textarea({ label: "Subheading", maxLength: 320 }),
       ctaLabel: text({
         label: "CTA Label",
         maxLength: 60,
@@ -139,7 +138,6 @@ export const cmsSchema = defineSchema({
         label: "Features",
         maxItems: 20,
       }),
-      badge: text({ label: "Badge", maxLength: 60 }),
       featured: boolean({ label: "Featured" }),
       icon: enumField(["patreon", "steam", "none"] as const, {
         label: "Icon",
