@@ -6,7 +6,6 @@ import {
   defineSchema,
   enumField,
   image,
-  objectList,
   repeater,
   text,
   textarea,
@@ -62,13 +61,6 @@ export const cmsSchema = defineSchema({
     fields: {
       heading: text({ label: "Heading", maxLength: 120 }),
       bio: textarea({ label: "Bio", maxLength: 5_000 }),
-      stats: objectList(
-        {
-          value: text({ label: "Value", maxLength: 40 }),
-          label: text({ label: "Label", maxLength: 80 }),
-        },
-        { label: "Stats", maxItems: 12 },
-      ),
       photo: image({ label: "Photo" }),
     },
   }),
@@ -99,11 +91,7 @@ export const cmsSchema = defineSchema({
   youtube: defineCollection({
     mode: "singleton",
     fields: {
-      heading: text({
-        label: "Heading",
-        maxLength: 120,
-        default: "Latest Videos",
-      }),
+      description: textarea({ label: "Description", maxLength: 300 }),
       channelName: text({ label: "Channel Name", maxLength: 120 }),
       channelAvatar: image({ label: "Channel Avatar" }),
       channelId: text({
@@ -160,7 +148,6 @@ export const cmsSchema = defineSchema({
         required: true,
         maxLength: 2048,
       }),
-      discordNote: text({ label: "Discord Note", maxLength: 300 }),
     },
   }),
 

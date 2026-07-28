@@ -1,28 +1,16 @@
 ---
 import type { YoutubeFeedVideo } from "../lib/youtube";
-import { getPublicMediaUrl } from "../modules/nikocms/media";
 import Icon from "./Icon.astro";
 import MediaSlot from "./MediaSlot.astro";
 
 interface Props {
 	reelId: string;
-	heading: string;
 	videos: YoutubeFeedVideo[];
 	viewAllUrl?: string | null;
 	viewAllLabel?: string | null;
-	channelName?: string | null;
-	channelAvatar?: string | null;
 }
 
-const {
-	reelId,
-	heading,
-	videos,
-	viewAllUrl,
-	viewAllLabel,
-	channelName,
-	channelAvatar,
-} = Astro.props;
+const { reelId, videos, viewAllUrl, viewAllLabel } = Astro.props;
 
 function formatPublishedDate(publishedAt: string) {
 	if (!publishedAt) return null;
@@ -32,75 +20,57 @@ function formatPublishedDate(publishedAt: string) {
 
 {
 	videos.length > 0 && (
-		<div data-reveal class="flex flex-col gap-6 md:flex-row md:items-center">
-			{
-				channelName && (
-					<div class="flex shrink-0 flex-row items-center gap-3 md:w-36 md:flex-col md:justify-center md:text-center">
-						<MediaSlot
-							src={channelAvatar ? getPublicMediaUrl(channelAvatar) : null}
-							alt={channelName}
-							icon="tabler:user"
-							class="h-16 w-16 rounded-full md:h-20 md:w-20"
-						/>
-						<p class="font-semibold">{channelName}</p>
-					</div>
-				)
-			}
-			<div class="min-w-0 flex-1">
-				<div class="mb-4 flex items-center justify-between">
-					<h3 class="text-lg font-semibold">{heading}</h3>
-					<div class="flex gap-2">
-						<button
-							type="button"
-							data-reel-prev={reelId}
-							class="rounded-full border border-gray-700 p-2 transition-colors hover:border-gray-500"
-							aria-label={`Scroll ${heading} left`}
-						>
-							<Icon name="tabler:chevron-left" class="h-4 w-4" />
-						</button>
-						<button
-							type="button"
-							data-reel-next={reelId}
-							class="rounded-full border border-gray-700 p-2 transition-colors hover:border-gray-500"
-							aria-label={`Scroll ${heading} right`}
-						>
-							<Icon name="tabler:chevron-right" class="h-4 w-4" />
-						</button>
-					</div>
-				</div>
-				<div id={reelId} data-reel class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
-					{videos.map((video) => (
-						<a
-							href={`https://www.youtube.com/watch?v=${video.id}`}
-							target="_blank"
-							rel="noreferrer"
-							class="group w-64 shrink-0 snap-start overflow-hidden bg-surface"
-						>
-							<MediaSlot
-								src={video.thumbnailUrl}
-								alt=""
-								class="aspect-video w-full transition-transform duration-300 group-hover:scale-105"
-							/>
-							<div class="p-3">
-								<p class="text-sm font-medium group-hover:text-brand-400">{video.title}</p>
-								{formatPublishedDate(video.publishedAt) && (
-									<p class="mt-1 text-xs text-gray-500">{formatPublishedDate(video.publishedAt)}</p>
-								)}
-							</div>
-						</a>
-					))}
-				</div>
-				{viewAllUrl && (
+		<div data-reveal>
+			<div class="mb-4 flex items-center justify-end gap-2">
+				<button
+					type="button"
+					data-reel-prev={reelId}
+					class="border border-gray-700 p-2 transition-colors hover:border-gray-500"
+					aria-label="Scroll videos left"
+				>
+					<Icon name="tabler:chevron-left" class="h-4 w-4" />
+				</button>
+				<button
+					type="button"
+					data-reel-next={reelId}
+					class="border border-gray-700 p-2 transition-colors hover:border-gray-500"
+					aria-label="Scroll videos right"
+				>
+					<Icon name="tabler:chevron-right" class="h-4 w-4" />
+				</button>
+			</div>
+			<div id={reelId} data-reel class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
+				{videos.map((video) => (
 					<a
-						href={viewAllUrl}
+						href={`https://www.youtube.com/watch?v=${video.id}`}
 						target="_blank"
 						rel="noreferrer"
-						class="mt-4 inline-block border border-gray-700 px-4 py-2 text-sm transition-colors hover:border-gray-500"
+						class="group w-72 shrink-0 snap-start overflow-hidden bg-surface"
 					>
-						{viewAllLabel}
+						<MediaSlot
+							src={video.thumbnailUrl}
+							alt=""
+							class="aspect-video w-full transition-transform duration-300 group-hover:scale-105"
+						/>
+						<div class="p-3">
+							<p class="text-sm font-medium group-hover:text-brand-400">{video.title}</p>
+							{formatPublishedDate(video.publishedAt) && (
+								<p class="mt-1 text-xs text-gray-500">{formatPublishedDate(video.publishedAt)}</p>
+							)}
+						</div>
 					</a>
-				)}
+				))}
 			</div>
+			{viewAllUrl && (
+				<a
+					href={viewAllUrl}
+					target="_blank"
+					rel="noreferrer"
+					class="mt-4 inline-block border border-gray-700 px-4 py-2 text-sm transition-colors hover:border-gray-500"
+				>
+					{viewAllLabel}
+				</a>
+			)}
 		</div>
 	)
 }
@@ -121,7 +91,7 @@ function formatPublishedDate(publishedAt: string) {
 			const reel = document.getElementById(id);
 			if (!reel) return;
 			const card = reel.querySelector<HTMLElement>(":scope > *");
-			const distance = (card?.offsetWidth ?? 256) + 16;
+			const distance = (card?.offsetWidth ?? 288) + 16;
 			reel.scrollBy({ left: distance * direction, behavior: "smooth" });
 		}
 
