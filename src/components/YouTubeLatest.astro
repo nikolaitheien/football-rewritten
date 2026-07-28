@@ -1,8 +1,9 @@
 ---
 import type { CmsYoutubeChannels } from "../lib/site-content";
 import type { YoutubeFeedVideo } from "../lib/youtube";
+import Icon from "./Icon.astro";
+import MediaSlot from "./MediaSlot.astro";
 import SectionHeading from "./SectionHeading.astro";
-import VideoReel from "./VideoReel.astro";
 
 interface Props {
 	data?: CmsYoutubeChannels | null;
@@ -11,6 +12,13 @@ interface Props {
 }
 
 const { data, videos, isAdmin = false } = Astro.props;
+const viewAllUrl = data?.playlistUrl || data?.channelUrl;
+const viewAllLabel = data?.playlistUrl ? "Watch the full playlist" : "View all on YouTube";
+
+function formatPublishedDate(publishedAt: string) {
+	if (!publishedAt) return null;
+	return new Date(publishedAt).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+}
 ---
 
 {
@@ -20,14 +28,97 @@ const { data, videos, isAdmin = false } = Astro.props;
 			class="mx-auto max-w-site px-6 py-20"
 			{...isAdmin ? { "data-cms-collection": "youtube" } : {}}
 		>
-			<SectionHeading kicker="Videos" heading="Devlogs & Updates" class={data.description ? "mb-4" : undefined} />
+			<div class="mb-10 flex flex-wrap items-start justify-between gap-4">
+				<SectionHeading kicker="Videos" heading="Devlogs & Updates" class="mb-0" />
+				{videos.length > 0 && (
+					<div class="flex items-center gap-2">
+						<button
+							type="button"
+							data-reel-prev
+							class="border border-gray-700 p-2 transition-colors hover:border-gray-500"
+							aria-label="Scroll videos left"
+						>
+							<Icon name="tabler:chevron-left" class="h-4 w-4" />
+						</button>
+						<button
+							type="button"
+							data-reel-next
+							class="border border-gray-700 p-2 transition-colors hover:border-gray-500"
+							aria-label="Scroll videos right"
+						>
+							<Icon name="tabler:chevron-right" class="h-4 w-4" />
+						</button>
+					</div>
+				)}
+			</div>
 			{data.description && <p class="mb-10 max-w-2xl text-gray-400">{data.description}</p>}
-			<VideoReel
-				reelId="reel-primary"
-				videos={videos}
-				viewAllUrl={data.playlistUrl || data.channelUrl}
-				viewAllLabel={data.playlistUrl ? "Watch the full playlist" : "View all on YouTube"}
-			/>
+			{videos.length > 0 && (
+				<div data-reveal>
+					<div data-reel class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
+						{videos.map((video) => (
+							<a
+								href={`https://www.youtube.com/watch?v=${video.id}`}
+								target="_blank"
+								rel="noreferrer"
+								class="group w-72 shrink-0 snap-start overflow-hidden bg-surface"
+							>
+								<MediaSlot
+									src={video.thumbnailUrl}
+									alt=""
+									class="aspect-video w-full transition-transform duration-300 group-hover:scale-105"
+								/>
+								<div class="p-3">
+									<p class="text-sm font-medium group-hover:text-brand-400">{video.title}</p>
+									{formatPublishedDate(video.publishedAt) && (
+										<p class="mt-1 text-xs text-gray-500">{formatPublishedDate(video.publishedAt)}</p>
+									)}
+								</div>
+							</a>
+						))}
+					</div>
+					{viewAllUrl && (
+						<a
+							href={viewAllUrl}
+							target="_blank"
+							rel="noreferrer"
+							class="mt-4 inline-block border border-gray-700 px-4 py-2 text-sm transition-colors hover:border-gray-500"
+						>
+							{viewAllLabel}
+						</a>
+					)}
+				</div>
+			)}
 		</section>
 	)
 }
+
+<style>
+	[data-reel] {
+		mask-image: linear-gradient(to right, black 90%, transparent 100%);
+		-webkit-mask-image: linear-gradient(to right, black 90%, transparent 100%);
+	}
+</style>
+
+<script>
+	function initReel() {
+		const reel = document.querySelector<HTMLElement>("[data-reel]");
+		const prevButton = document.querySelector<HTMLButtonElement>("[data-reel-prev]");
+		const nextButton = document.querySelector<HTMLButtonElement>("[data-reel-next]");
+		if (!reel) return;
+
+		function scroll(this: HTMLElement, direction: 1 | -1) {
+			const card = this.querySelector<HTMLElement>(":scope > *");
+			const distance = (card?.offsetWidth ?? 288) + 16;
+			this.scrollBy({ left: distance * direction, behavior: "smooth" });
+		}
+
+		prevButton?.addEventListener("click", () => scroll.call(reel, -1));
+		nextButton?.addEventListener("click", () => scroll.call(reel, 1));
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initReel);
+	} else {
+		initReel();
+	}
+</script>
