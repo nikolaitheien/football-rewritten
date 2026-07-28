@@ -220,7 +220,6 @@ export const cmsSchema = defineSchema({
   roadmap: defineCollection({
     mode: "list",
     itemLabelField: "title",
-    group: "settings",
     fields: {
       title: text({ label: "Milestone Title", required: true, maxLength: 120 }),
       description: textarea({ label: "Description", maxLength: 1_000 }),

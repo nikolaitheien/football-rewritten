@@ -3,20 +3,30 @@ import type { CmsRoadmapItem } from "../lib/site-content";
 
 interface Props {
 	items: CmsRoadmapItem[];
+	isAdmin?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, isAdmin = false } = Astro.props;
 
 const statusLabel: Record<string, string> = {
 	planned: "Planned",
 	"in-progress": "In Progress",
 	done: "Done",
 };
+
+function formatTargetDate(date: string) {
+	if (!date) return null;
+	return new Date(date).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+}
 ---
 
 {
 	items.length > 0 && (
-		<section id="roadmap" class="mx-auto max-w-site-prose px-6 py-16">
+		<section
+			id="roadmap"
+			class="mx-auto max-w-site-prose px-6 py-16"
+			{...isAdmin ? { "data-cms-collection": "roadmap" } : {}}
+		>
 			<div class="mb-8 flex flex-col items-center gap-3" data-reveal>
 				<h2 class="text-center text-2xl font-bold">Roadmap</h2>
 				<span class="h-0.5 w-10 rounded-full bg-brand-400" aria-hidden="true" />
@@ -24,7 +34,10 @@ const statusLabel: Record<string, string> = {
 			<ol class="flex flex-col gap-6 border-l border-gray-700 pl-6">
 				{items.map((item) => (
 					<li data-reveal>
-						<div class="flex items-center gap-3">
+						<div class="flex flex-wrap items-center gap-3">
+							{formatTargetDate(item.date) && (
+								<span class="font-mono text-xs text-gray-500">{formatTargetDate(item.date)}</span>
+							)}
 							<span class="font-semibold">{item.title}</span>
 							{item.status && (
 								<span class="rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300">

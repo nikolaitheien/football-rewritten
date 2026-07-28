@@ -7,6 +7,7 @@ import Footer from "../components/Footer.astro";
 import Gallery from "../components/Gallery.astro";
 import Hero from "../components/Hero.astro";
 import Pricing from "../components/Pricing.astro";
+import Roadmap from "../components/Roadmap.astro";
 import Trailer from "../components/Trailer.astro";
 import YouTubeLatest from "../components/YouTubeLatest.astro";
 import Layout from "../layouts/Layout.astro";
@@ -24,8 +25,19 @@ import { fetchLatestVideos, fetchPlaylistVideos } from "../lib/youtube";
 const isAdmin = Astro.locals.isAdmin ?? false;
 
 const content = await getSiteContent(env.DB, { preview: isAdmin });
-const { hero, trailer, about, features, gallery, youtube: youtubeChannels, support, faq, pricing, socialLinks } =
-	content;
+const {
+	hero,
+	trailer,
+	about,
+	features,
+	gallery,
+	roadmap,
+	youtube: youtubeChannels,
+	support,
+	faq,
+	pricing,
+	socialLinks,
+} = content;
 const primaryVideos = youtubeChannels?.primaryPlaylistId
 	? await fetchPlaylistVideos(youtubeChannels.primaryPlaylistId)
 	: await fetchLatestVideos(youtubeChannels?.primaryChannelId);
@@ -51,6 +63,7 @@ const jsonLd = [
 	<About data={about} {isAdmin} />
 	<Gallery items={gallery} {isAdmin} />
 	<Features items={features} {isAdmin} />
+	<Roadmap items={roadmap} {isAdmin} />
 	<YouTubeLatest data={youtubeChannels} primaryVideos={primaryVideos} secondaryVideos={secondaryVideos} {isAdmin} />
 	<Pricing items={pricing} {isAdmin} />
 	<FAQ items={faq} support={support} {isAdmin} />
