@@ -1,10 +1,17 @@
 ---
 import { navLinks } from "../lib/nav";
+
+// Astro's compiler only emits the `Astro` binding a component's template
+// needs when frontmatter references `Astro` itself — template-only usage
+// (the script tag's nonce attribute, below) isn't enough and throws
+// "Astro is not defined" at render time without this.
+const { cspNonce } = Astro.locals;
 ---
 
+<div data-nav-sentinel class="h-px w-full"></div>
 <header
 	data-site-nav
-	class="sticky top-0 z-50 border-b border-transparent bg-page/80 backdrop-blur"
+	class="sticky top-0 z-50 border-b border-transparent bg-page/80 backdrop-blur transition-[border-color,box-shadow] duration-200"
 >
 	<div class="mx-auto flex max-w-site items-center gap-6 px-6 py-4">
 		<a href="#hero" class="flex items-center gap-2">
@@ -21,33 +28,20 @@ import { navLinks } from "../lib/nav";
 	</div>
 </header>
 
-<style>
-	/* Same technique globals.css already uses for [data-reveal] (scroll-driven
-	   animations), just with scroll() instead of view() — this tracks page
-	   scroll position instead of the element's own visibility. Replaces a
-	   1px sentinel + IntersectionObserver with zero JS. Unsupported browsers
-	   (no @supports match) just keep the flat, borderless header — never
-	   broken, only ever missing the polish. */
-	@keyframes nav-shadow {
-		to {
-			border-color: var(--color-gray-800);
-			box-shadow:
-				0 10px 15px -3px rgb(0 0 0 / 0.3),
-				0 4px 6px -4px rgb(0 0 0 / 0.3);
-		}
-	}
+<script is:inline nonce={cspNonce}>
+	const header = document.querySelector("[data-site-nav]");
+	const sentinel = document.querySelector("[data-nav-sentinel]");
 
-	@supports (animation-timeline: scroll()) {
-		[data-site-nav] {
-			animation: nav-shadow linear both;
-			animation-timeline: scroll(root block);
-			animation-range: 0 24px;
-		}
-
-		@media (prefers-reduced-motion: reduce) {
-			[data-site-nav] {
-				animation: none;
-			}
-		}
+	if (header && sentinel) {
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				header.classList.toggle("border-gray-800", !entry.isIntersecting);
+				header.classList.toggle("border-transparent", entry.isIntersecting);
+				header.classList.toggle("shadow-lg", !entry.isIntersecting);
+				header.classList.toggle("shadow-black/30", !entry.isIntersecting);
+			},
+			{ threshold: 0 },
+		);
+		observer.observe(sentinel);
 	}
-</style>
+</script>

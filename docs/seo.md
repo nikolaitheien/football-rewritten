@@ -103,12 +103,6 @@ needed to exist at all. Most didn't:
 - **Trailer spinner** → `<video poster={...}>` using the CMS's existing
   (previously JSON-LD-only) `posterImage` field. The browser shows the
   poster natively until playback starts; no spinner-removal script needed.
-- **Nav's scroll shadow** → a CSS scroll-driven animation
-  (`animation-timeline: scroll(root block)` + `animation-range`, guarded by
-  `@supports` so unsupported browsers just get a flat header) instead of an
-  IntersectionObserver + sentinel div. Same technique `globals.css` already
-  used for `[data-reveal]` (with `view()` instead of `scroll()`), just
-  applied to page scroll position instead of element visibility.
 - **Broken-image fallback** → removed outright, not replaced. A `src` that
   404s at request time (stale/bad CMS key) now just shows the browser's
   ordinary broken-image box — acceptable for what's a CMS data-integrity
@@ -117,22 +111,32 @@ needed to exist at all. Most didn't:
   renders server-side based on whether `src` is set at all, no runtime
   detection involved — so nothing needed to change there.
 
-What's left — the gallery lightbox (`<dialog>` open/close/prev/next/
-keyboard) and the YouTube reel's prev/next scroll buttons — genuinely need
-JS (real interactivity, not polish). Each lives as its own
-`<script is:inline nonce={Astro.locals.cspNonce}>` right in the component
-that renders it (`Gallery.astro`, `YouTubeLatest.astro`) rather than a
-shared script elsewhere — locality over minimizing the script count; two
-scripts, each next to the markup it controls, isn't worth giving up for
-one script that's not. `src/middleware.ts` generates a random nonce per
-request (`crypto.getRandomValues`, base64-encoded) into
-`Astro.locals.cspNonce` for both to use. Two things to know about that
-pattern:
+Nav's scroll shadow was *also* tried as a CSS scroll-driven animation
+(`animation-timeline: scroll(root block)`, `@supports`-guarded) — same
+technique `globals.css` uses for `[data-reveal]`, just tracking page scroll
+position instead of element visibility. It works, but only in Chromium
+(Chrome/Edge/Opera since 2023); Safari has no support at all and Firefox
+ships it behind a flag that's off by default. That's not "gracefully
+degrades a little," that's "invisible for a large share of real visitors,"
+so it was reverted back to the original IntersectionObserver + 1px
+sentinel div. If scroll-driven animations ever reach Safari, this is worth
+revisiting — check support before bringing it back, not after.
+
+So three scripts remain, each doing something CSS/native HTML genuinely
+can't: the gallery lightbox (`<dialog>` open/close/prev/next/keyboard), the
+YouTube reel's prev/next scroll buttons, and Nav's scroll shadow. Each
+lives as its own `<script is:inline nonce={Astro.locals.cspNonce}>` right
+in the component that renders it (`Nav.astro`, `Gallery.astro`,
+`YouTubeLatest.astro`) rather than one shared script elsewhere — locality
+over minimizing the script count. `src/middleware.ts` generates a random
+nonce per request (`crypto.getRandomValues`, base64-encoded) into
+`Astro.locals.cspNonce` for all three to use. Two things to know about
+that pattern:
 
 - Adding **any** attribute to an Astro `<script>` tag (nonce included)
   makes Astro treat it as `is:inline` — processing (TypeScript stripping,
   bundling, resolving `import`s) is skipped entirely, and the tag's content
-  is emitted byte-for-byte. That's why both scripts are plain,
+  is emitted byte-for-byte. That's why all three scripts are plain,
   dependency-free JS (no generics, no `as` casts, no `import`) rather than
   the TypeScript the original versions used.
 - A component whose frontmatter never otherwise touches `Astro` needs an
@@ -140,11 +144,11 @@ pattern:
   frontmatter even if only the *template* writes `Astro.locals.cspNonce` —
   Astro's compiler decides whether to emit the `Astro` binding a component
   needs based on the frontmatter, not the template, so template-only usage
-  throws `Astro is not defined` at render time otherwise. Not an issue for
-  `Gallery.astro`/`YouTubeLatest.astro` — both already destructure
-  `Astro.props` in frontmatter — but it's what bit `Nav.astro` in an
-  earlier draft of this (before its script was removed entirely for a CSS
-  scroll-timeline instead), and it'll bite the next component that adds a
+  throws `Astro is not defined` at render time otherwise. `Gallery.astro`/
+  `YouTubeLatest.astro` don't need the workaround (both already destructure
+  `Astro.props` in frontmatter), but `Nav.astro` does — its frontmatter
+  only imports `navLinks` otherwise, so it needs that explicit line or it
+  throws at render. This is what'll bite the next component that adds a
   nonce'd script without otherwise touching `Astro` in frontmatter.
 
 The admin bundle (`Layout.astro`'s script, `import "../lib/admin-loader"`)
