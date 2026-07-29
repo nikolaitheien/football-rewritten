@@ -1,8 +1,3 @@
-/**
- * Per-request fetch of a YouTube channel or playlist's public RSS feed, run
- * server-side during SSR (the Worker, not the browser, so no CORS issue). No
- * API key needed.
- */
 export interface YoutubeFeedVideo {
   id: string;
   title: string;
@@ -28,9 +23,6 @@ async function fetchFeed(
     const res = await fetch(url);
     if (!res.ok) return [];
     const videos = parseFeed(await res.text());
-    // Playlist feeds follow the playlist's own ordering (often oldest-added
-    // first), not upload recency — sort explicitly so "latest" is reliable
-    // for both channel and playlist feeds.
     videos.sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
     return videos.slice(0, limit);
   } catch {

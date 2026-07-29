@@ -1,10 +1,3 @@
-/**
- * JSON-LD node builders for the site's schema.org structured data.
- *
- * All nodes share one @graph (assembled in src/pages/index.astro and rendered
- * by Layout.astro as a single <script type="application/ld+json"> in <head>)
- * rather than each component emitting its own script tag.
- */
 import { getPublicMediaUrl } from "../modules/nikocms/media";
 import type {
   CmsFaqItem,
@@ -22,8 +15,6 @@ const PERSON_ID = `${SITE_URL}/#person-geografifa`;
 const VIDEOGAME_ID = `${SITE_URL}/#videogame`;
 const TRAILER_ID = `${SITE_URL}/#trailer`;
 
-// Image/video fields store a raw R2 object key, not a URL — resolve it to a
-// same-origin /media/<key> path (getPublicMediaUrl) before making it absolute.
 function absoluteMediaUrl(key: string) {
   return key.startsWith("http") ? key : `${SITE_URL}${getPublicMediaUrl(key)}`;
 }

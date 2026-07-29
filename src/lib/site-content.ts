@@ -1,11 +1,3 @@
-/**
- * Content is stored as a single JSON document in D1 (via nikocms's `content`
- * table — one row for "draft", one for "published"), validated against this
- * project's schema (`src/schemas/cms.ts`). Public requests read `published`;
- * an authenticated admin session reads `draft` instead — that branch alone
- * is the live-preview mechanism, no separate preview environment.
- */
-
 import { loadContent } from "../modules/nikocms/content";
 import { cmsSchema } from "../schemas/cms";
 
