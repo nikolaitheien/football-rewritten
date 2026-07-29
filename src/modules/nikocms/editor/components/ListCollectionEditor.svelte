@@ -63,8 +63,6 @@
   {:else}
     {#each items as item, index (index)}
       <fieldset
-        draggable="true"
-        ondragstart={() => onDragStart(index)}
         ondragover={onDragOver}
         ondrop={() => onDrop(index)}
         class="rounded-lg border border-white/10 bg-stone-950/40"
@@ -73,7 +71,12 @@
         <details>
           <summary class="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] list-none items-center gap-2 px-3 py-2.5">
             <span class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
-              <span class="cursor-grab text-stone-500" aria-hidden="true">⠿</span>
+              <span
+                draggable="true"
+                ondragstart={() => onDragStart(index)}
+                class="cursor-grab text-stone-500"
+                aria-hidden="true"
+              >⠿</span>
               <span class="truncate text-sm text-white" title={itemLabel(item, index, itemLabelField)}>{itemLabel(item, index, itemLabelField)}</span>
             </span>
             <button
