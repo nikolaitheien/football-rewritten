@@ -117,7 +117,7 @@ export function buildVideoObjectNode(trailer: CmsTrailer) {
     "@type": "VideoObject",
     "@id": TRAILER_ID,
     name: trailer.heading || "Football Rewritten Trailer",
-    description: trailer.caption || "Trailer for Football Rewritten.",
+    description: "Trailer for Football Rewritten.",
     contentUrl: absoluteMediaUrl(trailer.videoUrl),
     ...(trailer.posterImage
       ? { thumbnailUrl: absoluteMediaUrl(trailer.posterImage) }

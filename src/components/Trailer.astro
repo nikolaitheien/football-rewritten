@@ -31,7 +31,6 @@ const videoUrl = data?.videoUrl ? getPublicMediaUrl(data.videoUrl) : undefined;
 					<source src={videoUrl} type="video/mp4" />
 				</video>
 			</div>
-			{data.caption && <p class="mt-3 text-center text-sm text-gray-400">{data.caption}</p>}
 		</section>
 	)
 }

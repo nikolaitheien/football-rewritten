@@ -249,9 +249,9 @@
   aria-hidden={!open}
   inert={!open}
 >
-  <header class="flex shrink-0 items-center justify-between gap-3 border-b border-[#d0d3d9] bg-[#e9eaed] px-[18px] py-3.5">
+  <header class="flex shrink-0 items-center justify-between gap-3 border-b border-[#d0d3d9] bg-[#e9eaed] px-4.5 py-3.5">
     <div class="flex items-center gap-2">
-      <span class="inline-block size-[7px] shrink-0 rounded-full bg-[#2f6fed]" aria-hidden="true"></span>
+      <span class="inline-block size-1.75 shrink-0 rounded-full bg-[#2f6fed]" aria-hidden="true"></span>
       <div>
         <div class="text-[12.5px] font-bold tracking-[0.03em] text-[#1c1e21]">CMS</div>
         <div class="mt-px text-[10.5px] text-[#6b7076]">Football Rewritten</div>
@@ -271,18 +271,18 @@
   </header>
 
   {#if logoutError}
-    <div class="border-b border-[#d0d3d9] bg-[#fdecea] px-[18px] py-2 text-[11.5px] font-semibold text-[#8a1c1c]" role="alert">
+    <div class="border-b border-[#d0d3d9] bg-[#fdecea] px-4.5 py-2 text-[11.5px] font-semibold text-[#8a1c1c]" role="alert">
       {logoutError}
     </div>
   {/if}
 
   {#if hasUnpublishedChanges}
-    <div class="border-b border-[#d0d3d9] bg-[#fff4d6] px-[18px] py-2 text-[11.5px] font-semibold text-[#8a6300]">
+    <div class="border-b border-[#d0d3d9] bg-[#fff4d6] px-4.5 py-2 text-[11.5px] font-semibold text-[#8a6300]">
       Unpublished changes
     </div>
   {/if}
 
-  <div class="flex-1 overflow-y-auto px-[18px] py-2">
+  <div class="flex-1 overflow-y-auto px-4.5 py-2">
     {#if operation === "loading" && !draft}
       <div class="grid h-full place-items-center text-[12.5px] text-[#6b7076]">Loading draft…</div>
     {:else if !draft}
@@ -362,7 +362,7 @@
     {/if}
   </div>
 
-  <footer class="shrink-0 border-t border-[#d0d3d9] bg-white px-[18px] py-3.5">
+  <footer class="shrink-0 border-t border-[#d0d3d9] bg-white px-4.5 py-3.5">
     {#if justPublished}
       <div class="mb-2.5 text-xs font-bold text-[#1a7a3c]">Published successfully.</div>
     {/if}

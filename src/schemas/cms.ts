@@ -44,7 +44,6 @@ export const cmsSchema = defineSchema({
       heading: text({ label: "Heading", maxLength: 120 }),
       videoUrl: image({ label: "Trailer Video", kind: "video" }),
       posterImage: image({ label: "Poster Image" }),
-      caption: text({ label: "Caption", maxLength: 200 }),
     },
   }),
 
@@ -83,10 +82,6 @@ export const cmsSchema = defineSchema({
     fields: {
       title: text({ label: "Title", required: true, maxLength: 120 }),
       description: textarea({ label: "Description", maxLength: 1_000 }),
-      status: enumField(["available", "in-development", "planned"] as const, {
-        label: "Status",
-        default: "planned",
-      }),
       highlights: repeater(text({ maxLength: 100 }), {
         label: "Highlights (flagship card only)",
         maxItems: 5,
