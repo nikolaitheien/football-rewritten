@@ -1,18 +1,20 @@
 ---
 /**
  * Shared image slot: renders the real image when a media key is set, or an
- * empty dotted-outline placeholder when it isn't (photo not uploaded yet,
- * a 404'd key, etc.) — so layouts that expect an image column never
- * collapse or show a broken <img src=""> request. Deliberately NOT a
- * filled card: a missing photo should read as an empty slot, not another
- * surface panel. No loading-skeleton background on the <img> itself —
- * that showed straight through on any photo with real transparency
- * (uploaded PNGs, logos, etc.), which is worse than no effect at all.
- * The "src is set but 404s" case needs JS (CSS alone can't detect it) —
- * handled by a page-wide delegated listener in Layout.astro (a nonce'd
- * `<script is:inline>`, not an inline `onerror=""` attribute) rather than
- * per-`<img>` inline handlers, so `script-src` in the CSP doesn't need
- * 'unsafe-inline'.
+ * empty dotted-outline placeholder when it isn't (photo not uploaded yet)
+ * — so layouts that expect an image column never collapse or show a
+ * broken <img src=""> request. Deliberately NOT a filled card: a missing
+ * photo should read as an empty slot, not another surface panel. No
+ * loading-skeleton background on the <img> itself — that showed straight
+ * through on any photo with real transparency (uploaded PNGs, logos,
+ * etc.), which is worse than no effect at all.
+ *
+ * A `src` that 404s at request time (stale/bad CMS key) isn't specially
+ * handled — no CSS pseudo-class exists for "this <img> failed to load",
+ * so catching it means JS. Given `alt=""` is the default here, that's the
+ * browser's ordinary broken-image box, which is an acceptable outcome for
+ * what's fundamentally a CMS data-integrity edge case, not a normal
+ * user-facing state — not worth a script for.
  *
  * `class` (sizing/aspect-ratio) belongs on the outer wrapper, not directly
  * on the <img> — aspect-ratio only resolves when height is left auto, so
@@ -44,21 +46,12 @@ const isNatural = fit === "natural";
 <div class:list={[isNatural ? "overflow-visible" : "overflow-hidden", className]} {...rest}>
 	{
 		src ? (
-			<>
-				<img
-					src={src}
-					alt={alt}
-					class:list={isNatural ? "w-full h-auto" : "h-full w-full object-cover"}
-					loading="lazy"
-					data-media-fallback
-				/>
-				<div
-					class="h-full w-full items-center justify-center border border-dashed border-gray-700 text-gray-600"
-					style="display: none"
-				>
-					<Icon name={icon} class="h-8 w-8" />
-				</div>
-			</>
+			<img
+				src={src}
+				alt={alt}
+				class:list={isNatural ? "w-full h-auto" : "h-full w-full object-cover"}
+				loading="lazy"
+			/>
 		) : (
 			<div class="flex h-full w-full items-center justify-center border border-dashed border-gray-700 text-gray-600">
 				<Icon name={icon} class="h-8 w-8" />

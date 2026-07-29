@@ -80,21 +80,6 @@ const canonicalURL = new URL(Astro.url.pathname, SITE_URL).toString();
 		>
 		</div>
 
-		<script is:inline nonce={Astro.locals.cspNonce}>
-			// `error` events don't bubble, so this has to listen on the capture
-			// phase at the document root rather than delegating the usual way.
-			document.addEventListener(
-				"error",
-				(event) => {
-					const img = event.target;
-					if (!(img instanceof HTMLImageElement) || !img.hasAttribute("data-media-fallback")) return;
-
-					img.style.display = "none";
-					img.nextElementSibling?.style.setProperty("display", "flex");
-				},
-				true,
-			);
-		</script>
 		{
 			// Not `is:inline` — this pulls in Svelte + the whole admin editor
 			// tree, far too large to inline, so Astro keeps it as an external

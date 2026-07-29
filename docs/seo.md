@@ -84,66 +84,91 @@ Everything the Worker actually renders (`/`, `/404`, `/admin`, `/api/*`,
 the only place a CSP is meaningful — it's enforced against the document
 response, not against each static subresource individually.
 
-### script-src: nonce, not 'unsafe-inline'
+### script-src: nonce, not 'unsafe-inline' — and as few scripts as possible
 
 Astro inlines a component's `<script>` directly into the HTML (literal JS
 as element content, no `src=`) whenever the bundled result is small and
-self-contained — true for every hoisted script in this project except the
-admin bundle: `Nav`, `Trailer`, `Gallery`, `YouTubeLatest`, `FAQ`, and
-`Layout`'s own broken-image-fallback script all get inlined this way.
-`script-src 'self'` only covers same-origin *requests* — it says nothing
-about inline content — so it silently drops every one of those scripts.
-This was caught the hard way: the first version of this CSP shipped with a
-bare `'self'`, which broke the gallery lightbox, the YouTube reel's
-scroll buttons, the FAQ accordion, and Nav's scroll-shadow effect, all at
-once, since all of them live in scripts Astro inlines.
+self-contained. `script-src 'self'` only covers same-origin *requests* — it
+says nothing about inline content — so it silently drops any script Astro
+inlines this way. This was caught the hard way: the first version of this
+CSP shipped with a bare `'self'`, which broke the gallery lightbox, the
+YouTube reel's scroll buttons, the FAQ accordion, Nav's scroll-shadow
+effect, and the broken-image fallback all at once, since all five lived in
+scripts Astro inlines.
 
-Rather than `'unsafe-inline'` (which would just as happily execute an
-*injected* inline script), `src/middleware.ts` generates a random nonce per
+The fix wasn't just "add a nonce" — it was first asking whether each script
+needed to exist at all. Most didn't:
+
+- **FAQ accordion** → native `<details>/<summary>`. No JS, no CSP surface.
+- **Trailer spinner** → `<video poster={...}>` using the CMS's existing
+  (previously JSON-LD-only) `posterImage` field. The browser shows the
+  poster natively until playback starts; no spinner-removal script needed.
+- **Nav's scroll shadow** → a CSS scroll-driven animation
+  (`animation-timeline: scroll(root block)` + `animation-range`, guarded by
+  `@supports` so unsupported browsers just get a flat header) instead of an
+  IntersectionObserver + sentinel div. Same technique `globals.css` already
+  used for `[data-reveal]` (with `view()` instead of `scroll()`), just
+  applied to page scroll position instead of element visibility.
+- **Broken-image fallback** → removed outright, not replaced. A `src` that
+  404s at request time (stale/bad CMS key) now just shows the browser's
+  ordinary broken-image box — acceptable for what's a CMS data-integrity
+  edge case, not a normal user-facing state. The "no image uploaded yet"
+  placeholder (the dashed-outline box) was always zero-JS — that branch
+  renders server-side based on whether `src` is set at all, no runtime
+  detection involved — so nothing needed to change there.
+
+What's left — the gallery lightbox (`<dialog>` open/close/prev/next/
+keyboard) and the YouTube reel's prev/next scroll buttons — genuinely need
+JS (real interactivity, not polish). Each lives as its own
+`<script is:inline nonce={Astro.locals.cspNonce}>` right in the component
+that renders it (`Gallery.astro`, `YouTubeLatest.astro`) rather than a
+shared script elsewhere — locality over minimizing the script count; two
+scripts, each next to the markup it controls, isn't worth giving up for
+one script that's not. `src/middleware.ts` generates a random nonce per
 request (`crypto.getRandomValues`, base64-encoded) into
-`Astro.locals.cspNonce`, and every one of those six `<script>` tags carries
-`nonce={Astro.locals.cspNonce}`. Two things fall out of that:
+`Astro.locals.cspNonce` for both to use. Two things to know about that
+pattern:
 
 - Adding **any** attribute to an Astro `<script>` tag (nonce included)
   makes Astro treat it as `is:inline` — processing (TypeScript stripping,
   bundling, resolving `import`s) is skipped entirely, and the tag's content
-  is emitted byte-for-byte. All six scripts had to be rewritten as plain,
-  dependency-free JS (no generics, no `as` casts, no `interface` blocks, no
-  `import`) to still work once that kicked in. The broken-image-fallback
-  listener specifically used to live in its own `src/lib/media-fallback.ts`
-  imported from `Layout.astro`; it's now inlined directly in `Layout.astro`
-  for the same reason — a wrapper `<script>import "./media-fallback"` tag
-  can't take a nonce without also losing the ability to resolve that
-  import.
-- A component whose frontmatter never otherwise touches `Astro` (only
-  `Nav.astro`, here) needs an explicit `const { cspNonce } = Astro.locals;`
-  line added to its frontmatter even though the template already writes
-  `Astro.locals.cspNonce` — Astro's compiler decides whether to emit the
-  `Astro` binding a component needs based on whether the *frontmatter*
-  references it, not the template, so template-only usage throws `Astro is
-  not defined` at render time otherwise.
+  is emitted byte-for-byte. That's why both scripts are plain,
+  dependency-free JS (no generics, no `as` casts, no `import`) rather than
+  the TypeScript the original versions used.
+- A component whose frontmatter never otherwise touches `Astro` needs an
+  explicit `const { cspNonce } = Astro.locals;` line added to its
+  frontmatter even if only the *template* writes `Astro.locals.cspNonce` —
+  Astro's compiler decides whether to emit the `Astro` binding a component
+  needs based on the frontmatter, not the template, so template-only usage
+  throws `Astro is not defined` at render time otherwise. Not an issue for
+  `Gallery.astro`/`YouTubeLatest.astro` — both already destructure
+  `Astro.props` in frontmatter — but it's what bit `Nav.astro` in an
+  earlier draft of this (before its script was removed entirely for a CSS
+  scroll-timeline instead), and it'll bite the next component that adds a
+  nonce'd script without otherwise touching `Astro` in frontmatter.
 
-The admin bundle (`Layout.astro`'s other script, `import "../lib/admin-loader"`)
+The admin bundle (`Layout.astro`'s script, `import "../lib/admin-loader"`)
 pulls in Svelte plus the whole `AdminShell` component tree — far too big to
 inline — so Astro always emits it as an external `type="module" src="...">`
 chunk instead. That one doesn't need a nonce; plain `'self'` already covers
 same-origin `src=` scripts regardless of inline-vs-external status.
 
-If a future edit to any of these six scripts needs an `import` or real
-TypeScript again, either move that logic into the admin bundle (already
-processed normally) or reconsider whether it still belongs in a nonce'd
-`is:inline` script at all — don't just delete the `nonce`/`is:inline`
-pair to make an error go away, that silently drops the CSP protection for
-that script.
+If a future addition needs a new inline script, default to asking whether
+it can be native HTML/CSS first (as above) before reaching for
+`nonce`/`is:inline`. Don't delete a `nonce`/`is:inline` pair just to make
+an error go away; that silently drops the CSP protection for that script.
 
 ### style-src: 'unsafe-inline' is a deliberate exception
 
 `style-src` keeps `'unsafe-inline'` — Svelte and Tailwind both write
-dynamic values straight into `style=""` attributes, and unlike script-src,
-Astro doesn't inline component `<style>` blocks as literal `<style>`
-elements needing a matching nonce (they're extracted to an external
-stylesheet). Locking down `style-src` too isn't worth the churn for what's
-a much lower-severity gap than inline scripts.
+dynamic values straight into `style=""` attributes, and small component
+`<style>` blocks (Gallery's, the YouTube reel's) get inlined as literal
+`<style>` elements the same way small scripts do, which would need the
+same nonce treatment under a stricter policy. Locking that down is
+possible (the nonce is already computed; it'd just need adding to every
+`<style>` tag too) but isn't worth the churn for what's a much
+lower-severity gap than inline scripts — style injection alone is a much
+narrower attack than script injection.
 
 `img-src` allows `https://i.ytimg.com` for YouTube thumbnail images
 (`YouTubeLatest.astro`); everything else media-related is same-origin,

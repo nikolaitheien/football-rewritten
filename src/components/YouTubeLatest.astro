@@ -91,9 +91,17 @@ function formatPublishedDate(publishedAt: string) {
 }
 
 <style>
+	/* Fades the right edge to hint there's more to scroll to. Cleared once
+	   actually scrolled to the end (see initReel below) — otherwise the last
+	   video stays permanently faded even with nothing left to scroll to. */
 	[data-reel] {
 		mask-image: linear-gradient(to right, black 90%, transparent 100%);
 		-webkit-mask-image: linear-gradient(to right, black 90%, transparent 100%);
+	}
+
+	[data-reel].at-end {
+		mask-image: none;
+		-webkit-mask-image: none;
 	}
 </style>
 
@@ -104,14 +112,22 @@ function formatPublishedDate(publishedAt: string) {
 		const nextButton = document.querySelector("[data-reel-next]");
 		if (!reel) return;
 
-		function scroll(direction) {
-			const card = this.querySelector(":scope > *");
-			const distance = (card?.offsetWidth ?? 288) + 16;
-			this.scrollBy({ left: distance * direction, behavior: "smooth" });
+		function updateEdgeMask() {
+			const atEnd = reel.scrollLeft + reel.clientWidth >= reel.scrollWidth - 1;
+			reel.classList.toggle("at-end", atEnd);
 		}
 
-		prevButton?.addEventListener("click", () => scroll.call(reel, -1));
-		nextButton?.addEventListener("click", () => scroll.call(reel, 1));
+		function scroll(direction) {
+			const card = reel.querySelector(":scope > *");
+			const distance = (card?.offsetWidth ?? 288) + 16;
+			reel.scrollBy({ left: distance * direction, behavior: "smooth" });
+		}
+
+		prevButton?.addEventListener("click", () => scroll(-1));
+		nextButton?.addEventListener("click", () => scroll(1));
+		reel.addEventListener("scroll", updateEdgeMask);
+		window.addEventListener("resize", updateEdgeMask);
+		updateEdgeMask();
 	}
 
 	if (document.readyState === "loading") {

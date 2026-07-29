@@ -20,58 +20,32 @@ const { heading, items, isAdmin = false } = Astro.props;
 			{...isAdmin ? { "data-cms-collection": "faq" } : {}}
 		>
 			<SectionHeading kicker="FAQ" heading={heading || "Frequently Asked Questions"} center />
-			<div class="flex flex-col gap-3" data-faq-group>
+			<div class="flex flex-col gap-3">
 				{items.map((item) => (
-					<div class="bg-surface" data-reveal>
-						<button
-							type="button"
-							class="flex w-full items-center justify-between gap-4 p-4 text-left font-semibold"
-							aria-expanded="false"
-							data-faq-trigger
-						>
+					<details class="group bg-surface" data-reveal>
+						<summary class="flex cursor-pointer items-center justify-between gap-4 p-4 font-semibold">
 							{item.question}
-							<Icon name="tabler:chevron-down" class="h-5 w-5 shrink-0 transition-transform" data-faq-icon />
-						</button>
-						<div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out" data-faq-panel>
-							<div class="overflow-hidden">
-								<p class="px-4 pb-4 text-sm text-gray-400">{item.answer}</p>
-							</div>
-						</div>
-					</div>
+							<Icon
+								name="tabler:chevron-down"
+								class="h-5 w-5 shrink-0 transition-transform group-open:rotate-180"
+							/>
+						</summary>
+						<p class="px-4 pb-4 text-sm text-gray-400">{item.answer}</p>
+					</details>
 				))}
 			</div>
 		</section>
 	)
 }
 
-<script is:inline nonce={Astro.locals.cspNonce}>
-	function initFaqAccordion() {
-		const groups = document.querySelectorAll("[data-faq-group]");
-		for (const group of groups) {
-			const triggers = group.querySelectorAll("[data-faq-trigger]");
-			for (const trigger of triggers) {
-				trigger.addEventListener("click", () => {
-					const isOpen = trigger.getAttribute("aria-expanded") === "true";
-					for (const other of triggers) {
-						other.setAttribute("aria-expanded", "false");
-						other.nextElementSibling?.classList.remove("grid-rows-[1fr]");
-						other.nextElementSibling?.classList.add("grid-rows-[0fr]");
-						other.querySelector("[data-faq-icon]")?.classList.remove("rotate-180");
-					}
-					if (!isOpen) {
-						trigger.setAttribute("aria-expanded", "true");
-						trigger.nextElementSibling?.classList.remove("grid-rows-[0fr]");
-						trigger.nextElementSibling?.classList.add("grid-rows-[1fr]");
-						trigger.querySelector("[data-faq-icon]")?.classList.add("rotate-180");
-					}
-				});
-			}
-		}
+<style>
+	/* Hide the native disclosure triangle — Firefox honors list-style,
+	   WebKit/Chrome need the marker pseudo-element hidden separately. */
+	summary {
+		list-style: none;
 	}
 
-	if (document.readyState === "loading") {
-		document.addEventListener("DOMContentLoaded", initFaqAccordion);
-	} else {
-		initFaqAccordion();
+	summary::-webkit-details-marker {
+		display: none;
 	}
-</script>
+</style>
