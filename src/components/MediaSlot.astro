@@ -8,8 +8,10 @@
  * surface panel. No loading-skeleton background on the <img> itself —
  * that showed straight through on any photo with real transparency
  * (uploaded PNGs, logos, etc.), which is worse than no effect at all.
- * The only JS here is the one-line onerror swap for the "src is set but
- * 404s" case, which CSS alone can't detect.
+ * The "src is set but 404s" case needs JS (CSS alone can't detect it) —
+ * handled by a page-wide delegated listener (`media-fallback.ts`, wired up
+ * in Layout.astro) rather than an inline `onerror=""` attribute, so
+ * `script-src` in the CSP doesn't need 'unsafe-inline'.
  *
  * `class` (sizing/aspect-ratio) belongs on the outer wrapper, not directly
  * on the <img> — aspect-ratio only resolves when height is left auto, so
@@ -47,7 +49,7 @@ const isNatural = fit === "natural";
 					alt={alt}
 					class:list={isNatural ? "w-full h-auto" : "h-full w-full object-cover"}
 					loading="lazy"
-					onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+					data-media-fallback
 				/>
 				<div
 					class="h-full w-full items-center justify-center border border-dashed border-gray-700 text-gray-600"

@@ -11,6 +11,7 @@ import Trailer from "../components/Trailer.astro";
 import YouTubeLatest from "../components/YouTubeLatest.astro";
 import Layout from "../layouts/Layout.astro";
 import {
+	absoluteMediaUrl,
 	buildFaqPageNode,
 	buildOrganizationNode,
 	buildPersonNode,
@@ -41,6 +42,7 @@ const videos = youtubeChannels?.playlistId
 	: await fetchLatestVideos(youtubeChannels?.channelId);
 
 const videoObjectNode = trailer ? buildVideoObjectNode(trailer) : null;
+const ogImage = hero?.heroImage ? absoluteMediaUrl(hero.heroImage) : undefined;
 
 const jsonLd = [
 	buildOrganizationNode(socials),
@@ -52,7 +54,7 @@ const jsonLd = [
 ];
 ---
 
-<Layout title="Football Rewritten" jsonLd={jsonLd}>
+<Layout title="Football Rewritten" image={ogImage} jsonLd={jsonLd}>
 	<Hero data={hero} {socials} {isAdmin} />
 	<Trailer data={trailer} {isAdmin} />
 	<About data={about} {isAdmin} />

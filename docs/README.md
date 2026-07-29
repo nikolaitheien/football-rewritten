@@ -17,6 +17,6 @@ everything else lives in one of these files:
   folder layout, the admin auth flow (session cookies + Cloudflare Access
   JWT verification), the Svelte admin UI and its field-type registry, and
   how live preview/publishing works.
-- [seo.md](./seo.md) — the structured data (schema.org JSON-LD) setup:
-  what's emitted, why, and the explicit scope boundary around not adding
-  more SEO infrastructure without asking first.
+- [seo.md](./seo.md) — structured data (schema.org JSON-LD), the sitemap,
+  robots.txt/llms.txt, Open Graph/Twitter cards, and the CSP/security
+  headers setup.

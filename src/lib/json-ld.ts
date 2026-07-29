@@ -1,4 +1,4 @@
-import manifest from "astro:config/server";
+import { site } from "astro:config/server";
 import { getPublicMediaUrl } from "../modules/nikocms/media";
 import type {
   CmsFaqItem,
@@ -10,8 +10,14 @@ import type {
 // Falls back to the real workers.dev URL only if astro.config.mjs's `site`
 // were ever left unset — `site` is always configured in this project, so
 // this is a safety net, not the source of truth.
+//
+// Named import, not `import manifest from "astro:config/server"` — that
+// virtual module has never had a default export (see its `export { base,
+// ..., site, ... }` in astro/dist/manifest/virtual-module.js). The default
+// import only "worked" under `astro dev`'s lenient ESM interop; `pnpm build`
+// (real ESM, rolldown) throws MISSING_EXPORT on it.
 export const SITE_URL =
-  manifest.site ?? "https://football-rewritten.nikolaitheien.workers.dev";
+  site ?? "https://football-rewritten.nikolaitheien.workers.dev";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -19,7 +25,7 @@ const PERSON_ID = `${SITE_URL}/#person-geografifa`;
 const VIDEOGAME_ID = `${SITE_URL}/#videogame`;
 const TRAILER_ID = `${SITE_URL}/#trailer`;
 
-function absoluteMediaUrl(key: string) {
+export function absoluteMediaUrl(key: string) {
   return key.startsWith("http") ? key : `${SITE_URL}${getPublicMediaUrl(key)}`;
 }
 

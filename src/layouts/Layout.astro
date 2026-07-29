@@ -5,18 +5,29 @@ import "@fontsource/work-sans/500.css";
 import "@fontsource/work-sans/600.css";
 import "../styles/globals.css";
 import Nav from "../components/Nav.astro";
+import { SITE_URL } from "../lib/json-ld";
 
 interface Props {
 	title?: string;
 	description?: string;
+	/** Absolute URL. Falls back to the site icon so shares never go image-less. */
+	image?: string;
+	/** og:type — "website" for the homepage, "article" would apply to any future blog-style page. */
+	type?: "website" | "article";
+	noindex?: boolean;
 	jsonLd?: Record<string, unknown>[];
 }
 
 const {
 	title = "Football Rewritten",
 	description = "A football management game rebuilt from the ground up.",
+	image = `${SITE_URL}/android-chrome-512x512.png`,
+	type = "website",
+	noindex = false,
 	jsonLd = [],
 } = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, SITE_URL).toString();
 ---
 
 <!doctype html>
@@ -31,7 +42,21 @@ const {
 		<link rel="manifest" href="/site.webmanifest" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
+		<link rel="canonical" href={canonicalURL} />
+		{noindex && <meta name="robots" content="noindex, nofollow" />}
 		<title>{title}</title>
+
+		<meta property="og:type" content={type} />
+		<meta property="og:site_name" content="Football Rewritten" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonicalURL} />
+		<meta property="og:image" content={image} />
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={image} />
 		{
 			jsonLd.length > 0 && (
 				<script
@@ -55,6 +80,9 @@ const {
 		>
 		</div>
 
+		<script>
+			import "../lib/media-fallback";
+		</script>
 		{
 			Astro.locals.isAdmin && (
 				<script>

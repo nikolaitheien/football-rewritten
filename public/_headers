@@ -1,0 +1,13 @@
+# Applies only to files served directly from dist/client (JS/CSS bundles,
+# icons, robots.txt, the sitemap) — Cloudflare serves these ahead of the
+# Worker, so src/middleware.ts's headers never reach them. See middleware.ts
+# for the CSP and the rest of the security headers, which only make sense
+# on the actual rendered pages.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Astro/Vite content-hashes everything under _astro/, so it's safe to cache
+# forever — a content change always means a new filename.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
