@@ -1,5 +1,11 @@
 ---
 import { navLinks } from "../lib/nav";
+
+// Astro's compiler only emits the `Astro` binding a component's template
+// needs when frontmatter references `Astro` itself — template-only usage
+// (the script tag's nonce attribute, below) isn't enough and throws
+// "Astro is not defined" at render time without this.
+const { cspNonce } = Astro.locals;
 ---
 
 <div data-nav-sentinel class="h-px w-full"></div>
@@ -22,9 +28,9 @@ import { navLinks } from "../lib/nav";
 	</div>
 </header>
 
-<script>
-	const header = document.querySelector<HTMLElement>("[data-site-nav]");
-	const sentinel = document.querySelector<HTMLElement>("[data-nav-sentinel]");
+<script is:inline nonce={cspNonce}>
+	const header = document.querySelector("[data-site-nav]");
+	const sentinel = document.querySelector("[data-nav-sentinel]");
 
 	if (header && sentinel) {
 		const observer = new IntersectionObserver(

@@ -100,19 +100,13 @@ items
 	}
 </style>
 
-<script>
-	interface GalleryImage {
-		src: string;
-		alt: string;
-		caption: string;
-	}
-
+<script is:inline nonce={Astro.locals.cspNonce}>
 	function initGalleryLightbox() {
-		const dialog = document.querySelector<HTMLDialogElement>("#gallery-lightbox");
-		const triggers = document.querySelectorAll<HTMLButtonElement>("[data-gallery-trigger]");
+		const dialog = document.querySelector("#gallery-lightbox");
+		const triggers = document.querySelectorAll("[data-gallery-trigger]");
 		if (!dialog || triggers.length === 0) return;
 
-		const images: GalleryImage[] = Array.from(triggers).map((trigger) => {
+		const images = Array.from(triggers).map((trigger) => {
 			const img = trigger.querySelector("img");
 			return {
 				src: img?.getAttribute("src") ?? "",
@@ -121,11 +115,11 @@ items
 			};
 		});
 
-		const imageEl = dialog.querySelector<HTMLImageElement>("[data-gallery-image]");
-		const captionEl = dialog.querySelector<HTMLParagraphElement>("[data-gallery-caption]");
+		const imageEl = dialog.querySelector("[data-gallery-image]");
+		const captionEl = dialog.querySelector("[data-gallery-caption]");
 		let currentIndex = 0;
 
-		function show(index: number) {
+		function show(index) {
 			currentIndex = (index + images.length) % images.length;
 			const image = images[currentIndex];
 			if (imageEl) {

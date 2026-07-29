@@ -35,11 +35,11 @@ const videoUrl = data?.videoUrl ? getPublicMediaUrl(data.videoUrl) : undefined;
 	)
 }
 
-<script>
+<script is:inline nonce={Astro.locals.cspNonce}>
 	function initTrailerSpinners() {
-		const videos = document.querySelectorAll<HTMLVideoElement>("[data-trailer-video]");
+		const videos = document.querySelectorAll("[data-trailer-video]");
 		for (const video of videos) {
-			const spinner = video.previousElementSibling as HTMLElement | null;
+			const spinner = video.previousElementSibling;
 			if (!spinner) continue;
 			if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
 				spinner.remove();

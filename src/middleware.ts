@@ -1,24 +1,38 @@
 import { defineMiddleware } from "astro:middleware";
 import { isAdminRequest } from "./modules/nikocms/auth";
 
-// Only style-src needs 'unsafe-inline' — Svelte/Tailwind both write dynamic
-// values straight into style="" attributes. Everything that used to need
-// 'unsafe-inline' for scripts (the MediaSlot onerror="" handler) was moved
-// to an addEventListener-based listener instead, so script-src stays strict.
-const CSP = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://i.ytimg.com",
-  "font-src 'self' data:",
-  "media-src 'self'",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "upgrade-insecure-requests",
-].join("; ");
+function generateNonce() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...bytes));
+}
+
+// Astro inlines a component's <script> directly into the HTML (no `src=`,
+// just the compiled JS as element content) whenever the bundled script is
+// small and self-contained — true for every hoisted script in this project
+// except the admin bundle (Nav, Trailer, Gallery, YouTubeLatest, FAQ,
+// media-fallback all qualify). A bare `script-src 'self'` only covers
+// same-origin *requests*, so it silently drops every one of those inline
+// scripts — 'self' says nothing about inline content. Rather than
+// 'unsafe-inline' (which would also let an injected script run), each of
+// those <script> tags carries `nonce={Astro.locals.cspNonce}`, generated
+// fresh per request here, before `next()` so it's available when Astro
+// renders the page.
+function buildCsp(nonce: string) {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: https://i.ytimg.com",
+    "font-src 'self' data:",
+    "media-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "upgrade-insecure-requests",
+  ].join("; ");
+}
 
 // Cloudflare serves literal files under dist/client (JS/CSS bundles, images,
 // robots.txt, the sitemap) straight from the static-asset layer, without
@@ -28,10 +42,11 @@ const CSP = [
 // the document response, not against each subresource's own headers.
 export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.isAdmin = await isAdminRequest(context);
+  context.locals.cspNonce = generateNonce();
 
   const response = await next();
 
-  response.headers.set("Content-Security-Policy", CSP);
+  response.headers.set("Content-Security-Policy", buildCsp(context.locals.cspNonce));
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");

@@ -44,11 +44,11 @@ const { heading, items, isAdmin = false } = Astro.props;
 	)
 }
 
-<script>
+<script is:inline nonce={Astro.locals.cspNonce}>
 	function initFaqAccordion() {
-		const groups = document.querySelectorAll<HTMLElement>("[data-faq-group]");
+		const groups = document.querySelectorAll("[data-faq-group]");
 		for (const group of groups) {
-			const triggers = group.querySelectorAll<HTMLButtonElement>("[data-faq-trigger]");
+			const triggers = group.querySelectorAll("[data-faq-trigger]");
 			for (const trigger of triggers) {
 				trigger.addEventListener("click", () => {
 					const isOpen = trigger.getAttribute("aria-expanded") === "true";

@@ -97,15 +97,15 @@ function formatPublishedDate(publishedAt: string) {
 	}
 </style>
 
-<script>
+<script is:inline nonce={Astro.locals.cspNonce}>
 	function initReel() {
-		const reel = document.querySelector<HTMLElement>("[data-reel]");
-		const prevButton = document.querySelector<HTMLButtonElement>("[data-reel-prev]");
-		const nextButton = document.querySelector<HTMLButtonElement>("[data-reel-next]");
+		const reel = document.querySelector("[data-reel]");
+		const prevButton = document.querySelector("[data-reel-prev]");
+		const nextButton = document.querySelector("[data-reel-next]");
 		if (!reel) return;
 
-		function scroll(this: HTMLElement, direction: 1 | -1) {
-			const card = this.querySelector<HTMLElement>(":scope > *");
+		function scroll(direction) {
+			const card = this.querySelector(":scope > *");
 			const distance = (card?.offsetWidth ?? 288) + 16;
 			this.scrollBy({ left: distance * direction, behavior: "smooth" });
 		}

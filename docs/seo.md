@@ -82,14 +82,68 @@ long-lived immutable caching for content-hashed `/_astro/*` files).
 Everything the Worker actually renders (`/`, `/404`, `/admin`, `/api/*`,
 `/media/*`) gets its headers from `src/middleware.ts` instead, which is also
 the only place a CSP is meaningful — it's enforced against the document
-response, not against each static subresource individually. The policy is
-`script-src 'self'` with no `'unsafe-inline'`: the one inline handler that
-used to require it (`MediaSlot`'s `onerror=""`) was moved to a delegated
-`addEventListener` listener in `src/lib/media-fallback.ts`, imported
-unconditionally in `Layout.astro`. `style-src` still allows `'unsafe-inline'`
-— Svelte and Tailwind both write dynamic values straight into `style=""`
-attributes, and locking that down isn't worth the churn for what's a much
-lower-severity gap than inline scripts.
+response, not against each static subresource individually.
+
+### script-src: nonce, not 'unsafe-inline'
+
+Astro inlines a component's `<script>` directly into the HTML (literal JS
+as element content, no `src=`) whenever the bundled result is small and
+self-contained — true for every hoisted script in this project except the
+admin bundle: `Nav`, `Trailer`, `Gallery`, `YouTubeLatest`, `FAQ`, and
+`Layout`'s own broken-image-fallback script all get inlined this way.
+`script-src 'self'` only covers same-origin *requests* — it says nothing
+about inline content — so it silently drops every one of those scripts.
+This was caught the hard way: the first version of this CSP shipped with a
+bare `'self'`, which broke the gallery lightbox, the YouTube reel's
+scroll buttons, the FAQ accordion, and Nav's scroll-shadow effect, all at
+once, since all of them live in scripts Astro inlines.
+
+Rather than `'unsafe-inline'` (which would just as happily execute an
+*injected* inline script), `src/middleware.ts` generates a random nonce per
+request (`crypto.getRandomValues`, base64-encoded) into
+`Astro.locals.cspNonce`, and every one of those six `<script>` tags carries
+`nonce={Astro.locals.cspNonce}`. Two things fall out of that:
+
+- Adding **any** attribute to an Astro `<script>` tag (nonce included)
+  makes Astro treat it as `is:inline` — processing (TypeScript stripping,
+  bundling, resolving `import`s) is skipped entirely, and the tag's content
+  is emitted byte-for-byte. All six scripts had to be rewritten as plain,
+  dependency-free JS (no generics, no `as` casts, no `interface` blocks, no
+  `import`) to still work once that kicked in. The broken-image-fallback
+  listener specifically used to live in its own `src/lib/media-fallback.ts`
+  imported from `Layout.astro`; it's now inlined directly in `Layout.astro`
+  for the same reason — a wrapper `<script>import "./media-fallback"` tag
+  can't take a nonce without also losing the ability to resolve that
+  import.
+- A component whose frontmatter never otherwise touches `Astro` (only
+  `Nav.astro`, here) needs an explicit `const { cspNonce } = Astro.locals;`
+  line added to its frontmatter even though the template already writes
+  `Astro.locals.cspNonce` — Astro's compiler decides whether to emit the
+  `Astro` binding a component needs based on whether the *frontmatter*
+  references it, not the template, so template-only usage throws `Astro is
+  not defined` at render time otherwise.
+
+The admin bundle (`Layout.astro`'s other script, `import "../lib/admin-loader"`)
+pulls in Svelte plus the whole `AdminShell` component tree — far too big to
+inline — so Astro always emits it as an external `type="module" src="...">`
+chunk instead. That one doesn't need a nonce; plain `'self'` already covers
+same-origin `src=` scripts regardless of inline-vs-external status.
+
+If a future edit to any of these six scripts needs an `import` or real
+TypeScript again, either move that logic into the admin bundle (already
+processed normally) or reconsider whether it still belongs in a nonce'd
+`is:inline` script at all — don't just delete the `nonce`/`is:inline`
+pair to make an error go away, that silently drops the CSP protection for
+that script.
+
+### style-src: 'unsafe-inline' is a deliberate exception
+
+`style-src` keeps `'unsafe-inline'` — Svelte and Tailwind both write
+dynamic values straight into `style=""` attributes, and unlike script-src,
+Astro doesn't inline component `<style>` blocks as literal `<style>`
+elements needing a matching nonce (they're extracted to an external
+stylesheet). Locking down `style-src` too isn't worth the churn for what's
+a much lower-severity gap than inline scripts.
 
 `img-src` allows `https://i.ytimg.com` for YouTube thumbnail images
 (`YouTubeLatest.astro`); everything else media-related is same-origin,
