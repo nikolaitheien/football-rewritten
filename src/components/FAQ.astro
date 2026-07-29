@@ -30,7 +30,9 @@ const { heading, items, isAdmin = false } = Astro.props;
 								class="h-5 w-5 shrink-0 transition-transform group-open:rotate-180"
 							/>
 						</summary>
-						<p class="px-4 pb-4 text-sm text-gray-400">{item.answer}</p>
+						<div class="answer-wrap">
+							<p class="min-h-0 px-4 pb-4 text-sm text-gray-400">{item.answer}</p>
+						</div>
 					</details>
 				))}
 			</div>
@@ -47,5 +49,23 @@ const { heading, items, isAdmin = false } = Astro.props;
 
 	summary::-webkit-details-marker {
 		display: none;
+	}
+
+	/* Grid auto-height trick: animates to the answer's real height with no JS.
+	   visibility is delayed on close so the collapsed answer isn't focusable/readable. */
+	.answer-wrap {
+		display: grid;
+		grid-template-rows: 0fr;
+		visibility: hidden;
+		overflow: hidden;
+		transition:
+			grid-template-rows 0.2s ease,
+			visibility 0s linear 0.2s;
+	}
+
+	details[open] > .answer-wrap {
+		grid-template-rows: 1fr;
+		visibility: visible;
+		transition: grid-template-rows 0.2s ease;
 	}
 </style>
