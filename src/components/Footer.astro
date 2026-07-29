@@ -32,11 +32,14 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-gray-800">
-	<div class="mx-auto grid max-w-site gap-10 px-6 py-16 sm:grid-cols-[2fr_1fr_1fr]">
-		<div {...isAdmin ? { "data-cms-collection": "footer" } : {}}>
+	<div class="mx-auto grid max-w-site gap-10 px-6 py-16 sm:grid-cols-[8fr_1fr_1fr]">
+		<div class="flex h-full flex-col" {...isAdmin ? { "data-cms-collection": "footer" } : {}}>
 			<p class="font-display text-lg uppercase">Football Rewritten</p>
 			<p class="mt-2 text-sm text-gray-400">
 				{footer.tagline}
+			</p>
+			<p class="mt-auto pt-6 text-xs text-gray-500">
+				© {year} Football Rewritten
 			</p>
 		</div>
 		<div>
@@ -55,9 +58,9 @@ const year = new Date().getFullYear();
 		</div>
 		<div {...isAdmin ? { "data-cms-collection": "socials" } : {}}>
 			<p class="text-sm font-semibold uppercase tracking-wide text-gray-500">
-				Connect
+				Follow
 			</p>
-			<div class="mt-4 flex gap-3">
+			<div class="mt-4 grid w-fit grid-cols-2 gap-3">
 				{socialLinks.map((link) => (
 					<a
 						href={link.url}
@@ -71,8 +74,5 @@ const year = new Date().getFullYear();
 				))}
 			</div>
 		</div>
-	</div>
-	<div class="border-t border-gray-800 px-6 py-6 text-center text-xs text-gray-500">
-		© {year} Football Rewritten
 	</div>
 </footer>
