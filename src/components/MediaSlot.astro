@@ -36,10 +36,20 @@ interface Props {
 	class?: string;
 	icon?: string;
 	fit?: "cover" | "natural";
+	/** Defaults to lazy — pass "eager" for the one above-the-fold image (the hero) so it isn't deprioritized as the page's LCP element. */
+	loading?: "lazy" | "eager";
 	[key: string]: unknown;
 }
 
-const { src, alt = "", class: className, icon = "tabler:photo", fit = "cover", ...rest } = Astro.props;
+const {
+	src,
+	alt = "",
+	class: className,
+	icon = "tabler:photo",
+	fit = "cover",
+	loading = "lazy",
+	...rest
+} = Astro.props;
 const isNatural = fit === "natural";
 ---
 
@@ -50,7 +60,8 @@ const isNatural = fit === "natural";
 				src={src}
 				alt={alt}
 				class:list={isNatural ? "w-full h-auto" : "h-full w-full object-cover"}
-				loading="lazy"
+				loading={loading}
+				fetchpriority={loading === "eager" ? "high" : "auto"}
 			/>
 		) : (
 			<div class="flex h-full w-full items-center justify-center border border-dashed border-gray-700 text-gray-600">

@@ -76,6 +76,25 @@ export const text = (options?: TextOptions) => textLike("text", options);
 export const textarea = (options?: TextOptions) =>
   textLike("textarea", options);
 
+/**
+ * A `text` field (same admin UI, plain input) whose zod validator also
+ * rejects anything but an https:// URL — every URL-shaped field in this
+ * project's schema (CTA/social/channel links) renders straight into an
+ * `href`, so a `javascript:` value would otherwise execute on click. Plain
+ * `http://` is rejected too: every real destination here (Steam, Patreon,
+ * Discord, YouTube, X) only ever serves https anyway.
+ */
+export function url(options?: TextOptions) {
+  const field = textLike("text", options);
+  return {
+    ...field,
+    zod: field.zod.refine(
+      (value) => value === "" || /^https:\/\//i.test(value),
+      { message: "Must be a valid https:// URL." },
+    ),
+  };
+}
+
 export function number(
   options: { label?: string; required?: boolean; default?: number } = {},
 ) {

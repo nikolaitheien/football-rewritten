@@ -46,14 +46,29 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const response = await next();
 
-  response.headers.set("Content-Security-Policy", buildCsp(context.locals.cspNonce));
+  response.headers.set(
+    "Content-Security-Policy",
+    buildCsp(context.locals.cspNonce),
+  );
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  response.headers.set(
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=()",
+  );
 
   if (context.locals.isAdmin && !context.url.pathname.startsWith("/media/")) {
     response.headers.set("Cache-Control", "private, no-store");
+  } else if (!context.locals.isAdmin && context.url.pathname === "/") {
+    // Content only changes on publish, so a short shared cache absorbs most
+    // of the D1 read anonymous visitors would otherwise trigger on every
+    // request. Short enough that a stale response after publishing isn't
+    // noticeable, with SWR so a cache miss never blocks on a fresh D1 read.
+    response.headers.set(
+      "Cache-Control",
+      "public, max-age=60, stale-while-revalidate=300",
+    );
   }
 
   return response;

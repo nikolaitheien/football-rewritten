@@ -8,6 +8,7 @@ import {
   repeater,
   text,
   textarea,
+  url,
 } from "../modules/nikocms/content/models";
 
 /**
@@ -104,9 +105,9 @@ export const cmsSchema = defineSchema({
         required: true,
         maxLength: 60,
       }),
-      channelUrl: text({ label: "Channel URL", maxLength: 2048 }),
+      channelUrl: url({ label: "Channel URL", maxLength: 2048 }),
       playlistId: text({ label: "Playlist ID", maxLength: 60 }),
-      playlistUrl: text({ label: "Playlist URL", maxLength: 2048 }),
+      playlistUrl: url({ label: "Playlist URL", maxLength: 2048 }),
     },
   }),
 
@@ -133,7 +134,7 @@ export const cmsSchema = defineSchema({
         default: "none",
       }),
       ctaLabel: text({ label: "CTA Label", maxLength: 60 }),
-      ctaUrl: text({ label: "CTA URL", maxLength: 2048 }),
+      ctaUrl: url({ label: "CTA URL", maxLength: 2048 }),
     },
   }),
 
@@ -155,12 +156,12 @@ export const cmsSchema = defineSchema({
     mode: "singleton",
     group: "general",
     fields: {
-      steamUrl: text({ label: "Steam URL", maxLength: 2048 }),
-      patreonUrl: text({ label: "Patreon URL", maxLength: 2048 }),
-      discordUrl: text({ label: "Discord URL", maxLength: 2048 }),
-      youtubeUrl: text({ label: "YouTube URL", maxLength: 2048 }),
-      instagramUrl: text({ label: "Instagram URL", maxLength: 2048 }),
-      twitterUrl: text({ label: "Twitter URL", maxLength: 2048 }),
+      steamUrl: url({ label: "Steam URL", maxLength: 2048 }),
+      patreonUrl: url({ label: "Patreon URL", maxLength: 2048 }),
+      discordUrl: url({ label: "Discord URL", maxLength: 2048 }),
+      youtubeUrl: url({ label: "YouTube URL", maxLength: 2048 }),
+      instagramUrl: url({ label: "Instagram URL", maxLength: 2048 }),
+      twitterUrl: url({ label: "Twitter URL", maxLength: 2048 }),
     },
   }),
 

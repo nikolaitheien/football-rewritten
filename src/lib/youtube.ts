@@ -15,14 +15,41 @@ function feedUrl(
   return `https://www.youtube.com/feeds/videos.xml?${query}`;
 }
 
+// Every anonymous page view would otherwise make a live request to YouTube
+// before the page can render — this feed only needs to be fresh to within a
+// few minutes, so the Cache API absorbs that round trip for everyone but the
+// first request in each window.
+const FEED_CACHE_SECONDS = 10 * 60;
+
+async function fetchFeedXml(url: string): Promise<string | undefined> {
+  const cache = await caches.open("youtube-feed");
+  const cacheKey = new Request(url);
+
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached.text();
+
+  const res = await fetch(url);
+  if (!res.ok) return undefined;
+
+  const body = await res.text();
+  await cache.put(
+    cacheKey,
+    new Response(body, {
+      headers: { "Cache-Control": `public, max-age=${FEED_CACHE_SECONDS}` },
+    }),
+  );
+  return body;
+}
+
 async function fetchFeed(
   url: string,
   limit: number,
 ): Promise<YoutubeFeedVideo[]> {
   try {
-    const res = await fetch(url);
-    if (!res.ok) return [];
-    const videos = parseFeed(await res.text());
+    const xml = await fetchFeedXml(url);
+    if (!xml) return [];
+
+    const videos = parseFeed(xml);
     videos.sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
     return videos.slice(0, limit);
   } catch {

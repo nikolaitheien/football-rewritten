@@ -46,7 +46,7 @@ const heroImageUrl = data?.heroImage ? getPublicMediaUrl(data.heroImage) : null;
 				</div>
 			</div>
 			<div data-reveal>
-				<MediaSlot src={heroImageUrl} fit="natural" class="aspect-4/3 w-full" />
+				<MediaSlot src={heroImageUrl} fit="natural" class="aspect-4/3 w-full" loading="eager" />
 			</div>
 		</section>
 	)

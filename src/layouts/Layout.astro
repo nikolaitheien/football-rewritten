@@ -61,7 +61,10 @@ const canonicalURL = new URL(Astro.url.pathname, SITE_URL).toString();
 			jsonLd.length > 0 && (
 				<script
 					type="application/ld+json"
-					set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": jsonLd })}
+					set:html={JSON.stringify({
+						"@context": "https://schema.org",
+						"@graph": jsonLd,
+					}).replaceAll("<", "\\u003c")}
 					is:inline
 				/>
 			)
