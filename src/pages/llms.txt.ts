@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { SITE_URL } from "../lib/json-ld";
+import { SITE_URL } from "../lib/site";
 
 // Prerendered for the same reason as robots.txt: nothing here is per-request.
 export const prerender = true;

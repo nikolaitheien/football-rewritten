@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { SITE_URL } from "../lib/json-ld";
+import { SITE_URL } from "../lib/site";
 
 // Prerendered: identical for every request, so it's built once as a static
 // asset rather than re-computed by the Worker on every crawl hit.

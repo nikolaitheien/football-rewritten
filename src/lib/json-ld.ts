@@ -1,23 +1,11 @@
-import { site } from "astro:config/server";
 import { getPublicMediaUrl } from "../modules/nikocms/media";
+import { SITE_URL } from "./site";
 import type {
   CmsFaqItem,
   CmsGalleryItem,
   CmsSocials,
   CmsTrailer,
 } from "./site-content";
-
-// Falls back to the real workers.dev URL only if astro.config.mjs's `site`
-// were ever left unset — `site` is always configured in this project, so
-// this is a safety net, not the source of truth.
-//
-// Named import, not `import manifest from "astro:config/server"` — that
-// virtual module has never had a default export (see its `export { base,
-// ..., site, ... }` in astro/dist/manifest/virtual-module.js). The default
-// import only "worked" under `astro dev`'s lenient ESM interop; `pnpm build`
-// (real ESM, rolldown) throws MISSING_EXPORT on it.
-export const SITE_URL =
-  site ?? "https://football-rewritten.nikolaitheien.workers.dev";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
