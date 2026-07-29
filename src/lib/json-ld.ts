@@ -1,3 +1,4 @@
+import manifest from "astro:config/server";
 import { getPublicMediaUrl } from "../modules/nikocms/media";
 import type {
   CmsFaqItem,
@@ -6,8 +7,11 @@ import type {
   CmsTrailer,
 } from "./site-content";
 
-// Placeholder — swap for the real production domain once it's finalized.
-export const SITE_URL = "https://footballrewritten.example";
+// Falls back to the real workers.dev URL only if astro.config.mjs's `site`
+// were ever left unset — `site` is always configured in this project, so
+// this is a safety net, not the source of truth.
+export const SITE_URL =
+  manifest.site ?? "https://football-rewritten.nikolaitheien.workers.dev";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;

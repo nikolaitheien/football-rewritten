@@ -1,10 +1,10 @@
 import { loadContent } from "../modules/nikocms/content";
-import { cmsSchema } from "../schemas/cms";
+import { type CmsSiteContent, cmsSchema } from "../schemas/cms";
 
 export async function getSiteContent(
   db: D1Database,
   options: { preview?: boolean } = {},
-) {
+): Promise<CmsSiteContent> {
   return loadContent(
     db,
     cmsSchema.zod,
@@ -12,7 +12,7 @@ export async function getSiteContent(
   );
 }
 
-export type CmsSiteContent = Awaited<ReturnType<typeof getSiteContent>>;
+export type { CmsSiteContent };
 export type CmsHero = CmsSiteContent["hero"];
 export type CmsTrailer = CmsSiteContent["trailer"];
 export type CmsAbout = CmsSiteContent["about"];
