@@ -88,3 +88,11 @@ export async function publishContent<Schema extends z.ZodType>(
   const draft = await loadContent(database, schema, "draft");
   return saveContent(database, schema, "published", draft);
 }
+
+export async function discardContent<Schema extends z.ZodType>(
+  database: D1Database,
+  schema: Schema,
+) {
+  const published = await loadContent(database, schema, "published");
+  return saveContent(database, schema, "draft", published);
+}

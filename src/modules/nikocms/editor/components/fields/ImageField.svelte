@@ -57,31 +57,31 @@
   }
 </script>
 
-<section class="rounded-lg border border-white/10 bg-stone-950/60 p-3">
+<section class="rounded border border-[#d0d3d9] bg-white p-3">
   <div class="flex items-center justify-between gap-3">
     {#if field.label}
-      <p class="text-xs font-medium text-stone-300">{field.label}</p>
+      <p class="text-[10.5px] font-semibold tracking-[0.03em] text-[#6b7076] uppercase">{field.label}</p>
     {/if}
     {#if value}
-      <span class="rounded-full bg-brand-400/10 px-2 py-0.5 text-[0.65rem] font-medium text-brand-300">Uploaded</span>
+      <span class="rounded-full bg-[#2f6fed]/10 px-2 py-0.5 text-[0.65rem] font-medium text-[#2f6fed]">Uploaded</span>
     {/if}
   </div>
 
   {#if value}
     {#if kind === "video"}
       <!-- biome-ignore lint/a11y/useMediaCaption: Admin-only preview, not public-facing content. -->
-      <video class="mt-3 aspect-video w-full rounded-lg bg-stone-900 object-cover" controls preload="metadata" src={getPublicMediaUrl(value)}></video>
+      <video class="mt-2 aspect-video w-full rounded bg-[#f4f5f7] object-cover" controls preload="metadata" src={getPublicMediaUrl(value)}></video>
     {:else}
-      <img class="mt-3 aspect-video w-full rounded-lg bg-stone-900 object-cover" src={getPublicMediaUrl(value)} alt="" />
+      <img class="mt-2 aspect-video w-full rounded bg-[#f4f5f7] object-cover" src={getPublicMediaUrl(value)} alt="" />
     {/if}
-    <p class="mt-2 truncate font-mono text-[0.65rem] text-stone-500" title={value}>{value}</p>
+    <p class="mt-2 truncate font-mono text-[0.65rem] text-[#9aa0a8]" title={value}>{value}</p>
   {/if}
 
   <input bind:this={input} class="sr-only" type="file" {accept} disabled={disabled || operation === "uploading"} onchange={selectFile} />
 
   <button
     type="button"
-    class="mt-3 w-full rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-white transition hover:border-brand-400/50 hover:bg-brand-400/5 disabled:cursor-not-allowed disabled:opacity-45"
+    class="mt-2 w-full rounded border border-[#d0d3d9] px-3 py-2 text-xs font-semibold text-[#1c1e21] disabled:cursor-not-allowed disabled:opacity-45"
     disabled={disabled || operation === "uploading"}
     onclick={() => input?.click()}
   >
@@ -89,7 +89,7 @@
   </button>
 
   {#if message}
-    <p class:text-red-300={operation === "error"} class:text-brand-300={operation !== "error"} class="mt-2 text-xs leading-4" role={operation === "error" ? "alert" : "status"}>
+    <p class="mt-2 text-xs leading-4 {operation === 'error' ? 'text-[#b42318]' : 'text-[#2f6fed]'}" role={operation === "error" ? "alert" : "status"}>
       {message}
     </p>
   {/if}

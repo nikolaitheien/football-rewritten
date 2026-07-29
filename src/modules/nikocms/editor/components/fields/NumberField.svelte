@@ -15,11 +15,11 @@
 
 <div class="block">
   {#if field.label}
-    <label for={id} class="mb-1.5 block text-xs font-medium text-stone-300">{field.label}</label>
+    <label for={id} class="mb-1 block text-[10.5px] font-semibold tracking-[0.03em] text-[#6b7076] uppercase">{field.label}</label>
   {/if}
   <input
     {id}
-    class="w-full rounded-lg border border-white/10 bg-stone-950 px-3 py-2.5 text-sm text-white transition outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-400/15"
+    class="w-full rounded border border-[#d0d3d9] bg-white px-2.25 py-1.75 text-[12.5px] text-[#1c1e21] outline-none focus:border-[#2f6fed] focus:ring-2 focus:ring-[#2f6fed]/25"
     type="number"
     value={value ?? 0}
     {disabled}

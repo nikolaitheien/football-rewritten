@@ -2,11 +2,10 @@
 import Icon from "./Icon.astro";
 
 interface Props {
-	ctaLabel?: string;
-	ctaUrl?: string;
+	steamUrl?: string;
 }
 
-const { ctaLabel, ctaUrl } = Astro.props;
+const { steamUrl } = Astro.props;
 
 const navLinks = [
 	{ label: "About", href: "#about" },
@@ -36,11 +35,11 @@ const navLinks = [
 			))}
 		</nav>
 		<a
-			href={ctaUrl || "#"}
+			href={steamUrl || "#"}
 			class="ml-auto flex shrink-0 items-center gap-2 bg-brand-500 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-brand-400 sm:ml-0"
 		>
 			<Icon name="tabler:brand-steam" class="h-4 w-4" />
-			{ctaLabel || "Wishlist on Steam"}
+			Wishlist on Steam
 		</a>
 	</div>
 </header>

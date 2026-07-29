@@ -1,0 +1,1 @@
+* Drag and drop in CMS is non functional, extremely buggy.

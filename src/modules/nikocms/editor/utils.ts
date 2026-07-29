@@ -33,12 +33,3 @@ export function collectionLabel(key: string) {
   const spaced = key.replace(/([A-Z])/g, " $1");
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
-
-export function itemLabel(
-  item: Record<string, unknown>,
-  index: number,
-  itemLabelField?: string,
-) {
-  const raw = itemLabelField ? item[itemLabelField] : undefined;
-  return typeof raw === "string" && raw.trim() ? raw : `Item ${index + 1}`;
-}

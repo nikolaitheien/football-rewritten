@@ -33,7 +33,8 @@ const {
 	youtube: youtubeChannels,
 	faq,
 	pricing,
-	socialLinks,
+	socials,
+	footer,
 } = content;
 const videos = youtubeChannels?.playlistId
 	? await fetchPlaylistVideos(youtubeChannels.playlistId)
@@ -42,7 +43,7 @@ const videos = youtubeChannels?.playlistId
 const videoObjectNode = trailer ? buildVideoObjectNode(trailer) : null;
 
 const jsonLd = [
-	buildOrganizationNode(socialLinks),
+	buildOrganizationNode(socials),
 	buildWebSiteNode(),
 	buildPersonNode(),
 	buildVideoGameNode(gallery.items, hero?.heroImage),
@@ -51,8 +52,8 @@ const jsonLd = [
 ];
 ---
 
-<Layout title="Football Rewritten" jsonLd={jsonLd} heroCtaLabel={hero?.ctaLabel} heroCtaUrl={hero?.ctaUrl}>
-	<Hero data={hero} {socialLinks} {isAdmin} />
+<Layout title="Football Rewritten" jsonLd={jsonLd} steamUrl={socials.steamUrl}>
+	<Hero data={hero} {socials} {isAdmin} />
 	<Trailer data={trailer} {isAdmin} />
 	<About data={about} {isAdmin} />
 	<Gallery heading={gallery.heading} items={gallery.items} {isAdmin} />
@@ -60,5 +61,5 @@ const jsonLd = [
 	<YouTubeLatest data={youtubeChannels} {videos} {isAdmin} />
 	<Pricing heading={pricing.heading} items={pricing.items} {isAdmin} />
 	<FAQ heading={faq.heading} items={faq.items} {isAdmin} />
-	<Footer links={socialLinks} {isAdmin} />
+	<Footer {socials} {footer} {isAdmin} />
 </Layout>

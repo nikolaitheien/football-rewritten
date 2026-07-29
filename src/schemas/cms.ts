@@ -23,10 +23,10 @@ import {
  * nikocms's AdminSidebar, which iterates schema.collections as-is) — kept in
  * the same top-to-bottom order as the sections actually render on the page
  * (src/pages/index.astro) so the sidebar reads as a table of contents for the
- * page. `socialLinks` is the exception: it's site-wide settings/data rather
- * than a single on-page section (it feeds both the Footer and Hero's
- * Patreon button) — grouped at the end rather than interleaved with the
- * sections it partially touches.
+ * page. `socials`/`footer` are the exception: site-wide settings (social/
+ * store links, footer tagline) rather than a single on-page section —
+ * grouped at the end rather than interleaved with the sections they
+ * partially touch.
  */
 export const cmsSchema = defineSchema({
   hero: defineCollection({
@@ -34,12 +34,6 @@ export const cmsSchema = defineSchema({
     fields: {
       heading: text({ label: "Heading", required: true, maxLength: 120 }),
       subheading: textarea({ label: "Subheading", maxLength: 320 }),
-      ctaLabel: text({
-        label: "CTA Label",
-        maxLength: 60,
-        default: "Wishlist on Steam",
-      }),
-      ctaUrl: text({ label: "CTA URL", maxLength: 2048 }),
       heroImage: image({ label: "Hero Image" }),
     },
   }),
@@ -162,25 +156,28 @@ export const cmsSchema = defineSchema({
     },
   }),
 
-  socialLinks: defineCollection({
-    mode: "list",
-    itemLabelField: "platform",
-    group: "settings",
+  socials: defineCollection({
+    mode: "singleton",
+    group: "general",
     fields: {
-      platform: enumField(
-        [
-          "patreon",
-          "twitter",
-          "discord",
-          "youtube",
-          "tiktok",
-          "steam",
-          "instagram",
-          "other",
-        ] as const,
-        { label: "Platform", default: "other" },
-      ),
-      url: text({ label: "URL", required: true, maxLength: 2048 }),
+      steamUrl: text({ label: "Steam URL", maxLength: 2048 }),
+      patreonUrl: text({ label: "Patreon URL", maxLength: 2048 }),
+      discordUrl: text({ label: "Discord URL", maxLength: 2048 }),
+      youtubeUrl: text({ label: "YouTube URL", maxLength: 2048 }),
+      instagramUrl: text({ label: "Instagram URL", maxLength: 2048 }),
+      twitterUrl: text({ label: "Twitter URL", maxLength: 2048 }),
+    },
+  }),
+
+  footer: defineCollection({
+    mode: "singleton",
+    group: "general",
+    fields: {
+      tagline: textarea({
+        label: "Tagline",
+        maxLength: 300,
+        default: "A football management game rebuilt from the ground up.",
+      }),
     },
   }),
 });

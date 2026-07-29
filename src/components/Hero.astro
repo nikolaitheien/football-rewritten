@@ -1,18 +1,17 @@
 ---
-import type { CmsHero, CmsSocialLink } from "../lib/site-content";
+import type { CmsHero, CmsSocials } from "../lib/site-content";
 import { getPublicMediaUrl } from "../modules/nikocms/media";
 import Icon from "./Icon.astro";
 import MediaSlot from "./MediaSlot.astro";
 
 interface Props {
 	data?: CmsHero | null;
-	socialLinks?: CmsSocialLink[];
+	socials: CmsSocials;
 	isAdmin?: boolean;
 }
 
-const { data, socialLinks = [], isAdmin = false } = Astro.props;
+const { data, socials, isAdmin = false } = Astro.props;
 const heroImageUrl = data?.heroImage ? getPublicMediaUrl(data.heroImage) : null;
-const patreonUrl = socialLinks.find((link) => link.platform === "patreon")?.url;
 ---
 
 {
@@ -27,15 +26,15 @@ const patreonUrl = socialLinks.find((link) => link.platform === "patreon")?.url;
 				{data.subheading && <p class="text-lg text-gray-400">{data.subheading}</p>}
 				<div class="flex flex-col gap-4 sm:flex-row">
 					<a
-						href={data.ctaUrl || "#"}
+						href={socials.steamUrl || "#"}
 						class="flex items-center justify-center gap-2 bg-brand-500 px-6 py-3 font-semibold text-black transition-all hover:scale-105 hover:bg-brand-400"
 					>
 						<Icon name="tabler:brand-steam" class="h-5 w-5" />
-						{data.ctaLabel || "Wishlist on Steam"}
+						Wishlist on Steam
 					</a>
-					{patreonUrl && (
+					{socials.patreonUrl && (
 						<a
-							href={patreonUrl}
+							href={socials.patreonUrl}
 							target="_blank"
 							rel="noreferrer"
 							class="flex items-center justify-center gap-2 border border-gray-700 px-6 py-3 font-semibold transition-all hover:scale-105 hover:border-brand-400 hover:text-brand-400"

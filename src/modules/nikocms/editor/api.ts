@@ -73,8 +73,11 @@ async function requestAdmin(url: string, init: RequestInit) {
   }
 }
 
-async function requestPublishStatus(init?: RequestInit) {
-  const response = await fetch("/api/admin/publish", {
+async function requestPublishStatus(
+  url: "/api/admin/publish" | "/api/admin/discard",
+  init?: RequestInit,
+) {
+  const response = await fetch(url, {
     credentials: "same-origin",
     ...init,
   });
@@ -115,11 +118,15 @@ export function saveDraft(content: unknown) {
 }
 
 export function loadPublishStatus() {
-  return requestPublishStatus();
+  return requestPublishStatus("/api/admin/publish");
 }
 
 export function publishDraft() {
-  return requestPublishStatus({ method: "POST" });
+  return requestPublishStatus("/api/admin/publish", { method: "POST" });
+}
+
+export function discardDraft() {
+  return requestPublishStatus("/api/admin/discard", { method: "POST" });
 }
 
 export async function uploadMedia(file: File, kind: "image" | "video") {

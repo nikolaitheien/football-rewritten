@@ -76,7 +76,8 @@ nikocms/
 │   │   ├── collection.ts    defineCollection / defineSchema.
 │   │   └── index.ts
 │   ├── api.ts                loadContent / saveContent / publishContent /
-│   │                          hasUnpublishedContent — the D1 draft/published store.
+│   │                          discardContent / hasUnpublishedContent — the D1
+│   │                          draft/published store.
 │   ├── request.ts            readJsonBody / RequestBodyTooLargeError (size-limited
 │   │                          request body reading, used by the content PATCH route).
 │   └── index.ts
@@ -93,22 +94,25 @@ nikocms/
 └── editor/
     ├── types.ts               SaveStatus types.
     ├── api.ts                 Client-side fetch wrapper (loadDraft, saveDraft,
-    │                          publishDraft, uploadMedia, logout, ...).
+    │                          publishDraft, discardDraft, uploadMedia, logout, ...).
     ├── validation.ts          validateDraft — safeParse + a readable error message.
-    ├── utils.ts                defaultFieldValue / defaultItemValue / collectionLabel / itemLabel.
+    ├── utils.ts                defaultFieldValue / defaultItemValue / collectionLabel.
     ├── mount.ts                mountAdminShell(container, { initiallyAuthenticated, schema }).
     └── components/
-        ├── AdminShell.svelte          Topbar + sidebar composition, publish/save
-        │                              status, click-to-locate click listener.
-        ├── AdminTopbar.svelte         Admin badge, save status, Publish, Edit toggle, Logout.
-        ├── AdminSidebar.svelte        Schema-driven: one CollectionAccordion per
-        │                              collection, draft load/save loop.
+        ├── AdminShell.svelte          Publish/discard/save-status state machine,
+        │                              click-to-locate click listener, mounts AdminSidebar.
+        ├── AdminSidebar.svelte        The whole editor surface (own design, not the
+        │                              host page's theme): header (logout, collapse),
+        │                              unpublished-changes banner, schema-driven body
+        │                              (one CollectionAccordion per collection, draft
+        │                              load/save loop), footer (discard/publish).
         ├── CollectionAccordion.svelte One <details> per collection; opens + scrolls
         │                              itself when `activeCollection` matches its key.
         ├── FieldsetFields.svelte      Renders one FieldInput per entry in a
         │                              Record<string, FieldDef>.
         ├── ListCollectionEditor.svelte Top-level list-collection editor: add/remove/
-        │                              drag-reorder items, each expandable via <details>.
+        │                              Pointer Events-based drag-reorder, each item
+        │                              expandable via <details>.
         ├── FieldInput.svelte          THE FIELD REGISTRY — dispatches fieldType -> component.
         └── fields/
             ├── TextField.svelte
@@ -290,16 +294,16 @@ export type CmsSiteContent = ReturnType<typeof cmsSchema.zod.parse>;
 are an array of objects, reorderable and add/removable in the editor.
 
 Collections default to the sidebar's "Page Content" group. Pass
-`group: "settings"` for collections that aren't a single on-page section —
+`group: "general"` for collections that aren't a single on-page section —
 site-wide config (social links, channel IDs) or data that isn't rendered
-1:1 anywhere — so the sidebar renders them under a separate "Settings"
+1:1 anywhere — so the sidebar renders them under a separate "General"
 heading instead of implying every accordion maps to a page section:
 
 ```ts
 socialLinks: defineCollection({
   mode: "list",
   itemLabelField: "platform",
-  group: "settings",
+  group: "general",
   fields: { /* ... */ },
 }),
 ```
@@ -455,12 +459,14 @@ In your layout, add a mount point and load the glue script only for admins
 )}
 ```
 
-The `AdminShell` component also toggles a few classes at runtime (body
-padding, a `[data-site-content]` right margin, a `[data-site-nav]` top
-offset) to dock the sidebar without covering your header/content — wrap your
-page content in a `[data-site-content]` element and tag your sticky header
-with `[data-site-nav]` if you want that docking behavior; otherwise the
-sidebar just overlays as a fixed drawer, which is also fine.
+The `AdminShell` component also toggles a `[data-site-content]` right margin
+at runtime to dock the sidebar without covering your page content — wrap your
+page content in a `[data-site-content]` element if you want that docking
+behavior; otherwise the sidebar just overlays as a fixed drawer, which is also
+fine. The sidebar renders with its own fixed design tokens and system font
+stack (see `AdminSidebar.svelte`) rather than your host page's theme, so it
+reads as an obviously separate admin surface and won't shift if your page's
+theme changes.
 
 ### 10. Click-to-locate wiring (optional but recommended)
 
@@ -523,6 +529,7 @@ That's the entire extension surface — no other file needs to change.
 - `saveContent(db, schema, state, input)` → validates `input`, throws if it exceeds `MAX_CONTENT_DOCUMENT_BYTES` (512 KB), upserts the row.
 - `hasUnpublishedContent(db, schema)` → `boolean` — `JSON.stringify(draft) !== JSON.stringify(published)`.
 - `publishContent(db, schema)` → loads `draft`, saves it as `published`.
+- `discardContent(db, schema)` → loads `published`, saves it as `draft` (the reverse of publish — used to revert unpublished edits).
 - `readJsonBody(request, maxBytes)` / `RequestBodyTooLargeError` — streaming, size-capped JSON body reader (used by the content PATCH route so an oversized request can't be parsed into memory unbounded).
 - `defineSchema(collections)` / `defineCollection({ mode, fields, itemLabelField?, group? })` — the schema DSL (see [step 4](#4-define-your-schema)).
 

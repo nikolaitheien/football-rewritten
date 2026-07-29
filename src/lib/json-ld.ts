@@ -2,7 +2,7 @@ import { getPublicMediaUrl } from "../modules/nikocms/media";
 import type {
   CmsFaqItem,
   CmsGalleryItem,
-  CmsSocialLink,
+  CmsSocials,
   CmsTrailer,
 } from "./site-content";
 
@@ -19,14 +19,21 @@ function absoluteMediaUrl(key: string) {
   return key.startsWith("http") ? key : `${SITE_URL}${getPublicMediaUrl(key)}`;
 }
 
-export function buildOrganizationNode(socialLinks: CmsSocialLink[]) {
+export function buildOrganizationNode(socials: CmsSocials) {
   return {
     "@type": "Organization",
     "@id": ORGANIZATION_ID,
     name: "Football Rewritten",
     url: SITE_URL,
     founder: { "@id": PERSON_ID },
-    sameAs: socialLinks.map((link) => link.url).filter(Boolean),
+    sameAs: [
+      socials.steamUrl,
+      socials.patreonUrl,
+      socials.discordUrl,
+      socials.youtubeUrl,
+      socials.instagramUrl,
+      socials.twitterUrl,
+    ].filter(Boolean),
   };
 }
 

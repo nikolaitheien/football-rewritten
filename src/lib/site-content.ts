@@ -21,4 +21,5 @@ export type CmsFeatureItem = CmsSiteContent["features"]["items"][number];
 export type CmsGalleryItem = CmsSiteContent["gallery"]["items"][number];
 export type CmsPricingItem = CmsSiteContent["pricing"]["items"][number];
 export type CmsFaqItem = CmsSiteContent["faq"]["items"][number];
-export type CmsSocialLink = CmsSiteContent["socialLinks"][number];
+export type CmsSocials = CmsSiteContent["socials"];
+export type CmsFooter = CmsSiteContent["footer"];

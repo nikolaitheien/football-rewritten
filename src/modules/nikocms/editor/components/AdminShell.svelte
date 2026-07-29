@@ -1,10 +1,9 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import type { SchemaDef } from "../../content/models";
-  import { AdminApiError, loadPublishStatus, logout, publishDraft } from "../api";
+  import { AdminApiError, discardDraft, loadPublishStatus, logout, publishDraft } from "../api";
   import type { SaveStatus } from "../types";
   import AdminSidebar from "./AdminSidebar.svelte";
-  import AdminTopbar from "./AdminTopbar.svelte";
 
   interface Props {
     initiallyAuthenticated: boolean;
@@ -33,22 +32,46 @@
   let draftRevision = 0;
   let activeCollection = $state<string | undefined>();
   let saveStatus = $state<SaveStatus>({ kind: "loading", message: "Loading draft…", canUpdatePreview: false });
+  let justPublished = $state(false);
+  let isDiscarding = $state(false);
+  let discardError = $state("");
 
   let canPublish = $derived(
     hasUnpublishedChanges &&
       saveStatus.kind === "saved" &&
       !saveStatus.canUpdatePreview &&
       publishOperation !== "loading" &&
-      publishOperation !== "publishing",
+      publishOperation !== "publishing" &&
+      !isDiscarding,
   );
 
   let publishDisabledReason = $derived.by(() => {
     if (publishOperation === "loading") return "Checking publish status…";
     if (publishOperation === "publishing") return "Publishing the draft…";
+    if (isDiscarding) return "Discarding the draft…";
     if (saveStatus.canUpdatePreview) return "Update the preview before publishing.";
     if (saveStatus.kind !== "saved") return "Wait until the draft is saved before publishing.";
     if (!hasUnpublishedChanges) return "The published site already matches the draft.";
     return "Publish the current draft.";
+  });
+
+  let canDiscard = $derived(
+    hasUnpublishedChanges &&
+      saveStatus.kind === "saved" &&
+      !saveStatus.canUpdatePreview &&
+      publishOperation !== "loading" &&
+      publishOperation !== "publishing" &&
+      !isDiscarding,
+  );
+
+  let discardDisabledReason = $derived.by(() => {
+    if (isDiscarding) return "Discarding the draft…";
+    if (publishOperation === "loading") return "Checking publish status…";
+    if (publishOperation === "publishing") return "Publishing the draft…";
+    if (saveStatus.canUpdatePreview) return "Update the preview before discarding.";
+    if (saveStatus.kind !== "saved") return "Wait until the draft is saved before discarding.";
+    if (!hasUnpublishedChanges) return "There are no unpublished changes to discard.";
+    return "Revert the draft to the last published version.";
   });
 
   onMount(() => {
@@ -76,25 +99,13 @@
   });
 
   $effect(() => {
-    const body = document.body;
-    const siteHeader = document.querySelector<HTMLElement>("[data-site-nav]");
     const siteContent = document.querySelector<HTMLElement>("[data-site-content]");
     const editorIsDocked = isAuthenticated && isSidebarOpen;
 
-    body.classList.toggle("pt-12", isAuthenticated);
-    body.classList.toggle("transition-[padding]", isAuthenticated);
-    body.classList.toggle("duration-200", isAuthenticated);
-    body.classList.toggle("ease-out", isAuthenticated);
-    body.classList.toggle("motion-reduce:transition-none", isAuthenticated);
-    siteContent?.classList.toggle("lg:mr-128", editorIsDocked);
-    siteHeader?.classList.toggle("top-0", !isAuthenticated);
-    siteHeader?.classList.toggle("top-12", isAuthenticated);
+    siteContent?.classList.toggle("lg:mr-95", editorIsDocked);
 
     return () => {
-      body.classList.remove("pt-12", "transition-[padding]", "duration-200", "ease-out", "motion-reduce:transition-none");
-      siteContent?.classList.remove("lg:mr-128");
-      siteHeader?.classList.remove("top-12");
-      siteHeader?.classList.add("top-0");
+      siteContent?.classList.remove("lg:mr-95");
     };
   });
 
@@ -170,6 +181,8 @@
       }
 
       publishOperation = "ready";
+      justPublished = true;
+      setTimeout(() => (justPublished = false), 2200);
     } catch (error) {
       if (error instanceof AdminApiError && error.status === 401) {
         window.location.reload();
@@ -180,31 +193,54 @@
       publishOperation = "error";
     }
   }
+
+  async function discard() {
+    if (!canDiscard) return;
+    if (!window.confirm("Discard all unpublished changes? This can't be undone.")) return;
+
+    isDiscarding = true;
+    discardError = "";
+
+    try {
+      await discardDraft();
+      window.location.reload();
+    } catch (error) {
+      if (error instanceof AdminApiError && error.status === 401) {
+        window.location.reload();
+        return;
+      }
+
+      discardError = error instanceof Error ? error.message : "Couldn't discard the draft.";
+      isDiscarding = false;
+    }
+  }
 </script>
 
 {#if isAuthenticated}
-  <AdminTopbar
-    status={saveStatus}
-    sidebarOpen={isSidebarOpen}
-    {isLoggingOut}
-    {logoutError}
-    {publishError}
-    {hasUnpublishedChanges}
-    isCheckingPublishStatus={publishOperation === "loading"}
-    isPublishing={publishOperation === "publishing"}
-    {canPublish}
-    {publishDisabledReason}
-    onToggleSidebar={() => (isSidebarOpen = !isSidebarOpen)}
-    onUpdatePreview={() => window.location.reload()}
-    onPublish={publish}
-    onLogout={logOut}
-  />
   <AdminSidebar
     {schema}
     open={isSidebarOpen}
     {activeCollection}
-    onClose={() => (isSidebarOpen = false)}
+    status={saveStatus}
+    {isLoggingOut}
+    {logoutError}
+    {publishError}
+    {discardError}
+    {hasUnpublishedChanges}
+    {justPublished}
+    isCheckingPublishStatus={publishOperation === "loading"}
+    isPublishing={publishOperation === "publishing"}
+    {isDiscarding}
+    {canPublish}
+    {publishDisabledReason}
+    {canDiscard}
+    {discardDisabledReason}
+    onToggleSidebar={() => (isSidebarOpen = !isSidebarOpen)}
     onStatusChange={(status) => (saveStatus = status)}
     onDraftSaved={draftSaved}
+    onUpdatePreview={() => window.location.reload()}
+    onPublish={publish}
+    onDiscard={discard}
+    onLogout={logOut}
   />
 {/if}

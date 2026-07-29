@@ -1,24 +1,23 @@
 ---
-import type { CmsSocialLink } from "../lib/site-content";
+import type { CmsFooter, CmsSocials } from "../lib/site-content";
 import Icon from "./Icon.astro";
 
 interface Props {
-	links: CmsSocialLink[];
+	socials: CmsSocials;
+	footer: CmsFooter;
 	isAdmin?: boolean;
 }
 
-const { links, isAdmin = false } = Astro.props;
+const { socials, footer, isAdmin = false } = Astro.props;
 
-const iconNames: Record<string, string> = {
-	patreon: "tabler:brand-patreon",
-	twitter: "tabler:brand-x",
-	discord: "tabler:brand-discord",
-	youtube: "tabler:brand-youtube",
-	tiktok: "tabler:brand-tiktok",
-	steam: "tabler:brand-steam",
-	instagram: "tabler:brand-instagram",
-	other: "tabler:link",
-};
+const socialLinks = [
+	{ platform: "steam", url: socials.steamUrl, icon: "tabler:brand-steam" },
+	{ platform: "patreon", url: socials.patreonUrl, icon: "tabler:brand-patreon" },
+	{ platform: "discord", url: socials.discordUrl, icon: "tabler:brand-discord" },
+	{ platform: "youtube", url: socials.youtubeUrl, icon: "tabler:brand-youtube" },
+	{ platform: "instagram", url: socials.instagramUrl, icon: "tabler:brand-instagram" },
+	{ platform: "twitter", url: socials.twitterUrl, icon: "tabler:brand-x" },
+].filter((link) => link.url);
 
 const navLinks = [
 	{ label: "About", href: "#about" },
@@ -32,12 +31,12 @@ const navLinks = [
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-gray-800" {...isAdmin ? { "data-cms-collection": "socialLinks" } : {}}>
+<footer class="border-t border-gray-800">
 	<div class="mx-auto grid max-w-site gap-10 px-6 py-16 sm:grid-cols-[2fr_1fr_1fr]">
-		<div>
+		<div {...isAdmin ? { "data-cms-collection": "footer" } : {}}>
 			<p class="font-display text-lg uppercase">Football Rewritten</p>
 			<p class="mt-2 text-sm text-gray-400">
-				A football management game rebuilt from the ground up.
+				{footer.tagline}
 			</p>
 		</div>
 		<div>
@@ -54,12 +53,12 @@ const year = new Date().getFullYear();
 				))}
 			</ul>
 		</div>
-		<div>
+		<div {...isAdmin ? { "data-cms-collection": "socials" } : {}}>
 			<p class="text-sm font-semibold uppercase tracking-wide text-gray-500">
 				Connect
 			</p>
 			<div class="mt-4 flex gap-3">
-				{links.map((link) => (
+				{socialLinks.map((link) => (
 					<a
 						href={link.url}
 						target="_blank"
@@ -67,7 +66,7 @@ const year = new Date().getFullYear();
 						class="rounded-full border border-gray-700 p-2 transition-colors hover:border-brand-400 hover:text-brand-400"
 						aria-label={link.platform}
 					>
-						<Icon name={iconNames[link.platform] ?? "tabler:link"} class="h-5 w-5" />
+						<Icon name={link.icon} class="h-5 w-5" />
 					</a>
 				))}
 			</div>

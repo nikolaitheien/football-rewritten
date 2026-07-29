@@ -10,16 +10,14 @@ interface Props {
 	title?: string;
 	description?: string;
 	jsonLd?: Record<string, unknown>[];
-	heroCtaLabel?: string;
-	heroCtaUrl?: string;
+	steamUrl?: string;
 }
 
 const {
 	title = "Football Rewritten",
 	description = "A football management game rebuilt from the ground up.",
 	jsonLd = [],
-	heroCtaLabel,
-	heroCtaUrl,
+	steamUrl,
 } = Astro.props;
 ---
 
@@ -46,14 +44,9 @@ const {
 			)
 		}
 	</head>
-	<body
-		class="bg-page text-white font-sans"
-		class:list={{
-			"pt-12 transition-[padding] duration-200 ease-out motion-reduce:transition-none": Astro.locals.isAdmin,
-		}}
-	>
-		<div data-site-content class:list={{ "lg:mr-128": Astro.locals.isAdmin }}>
-			<Nav ctaLabel={heroCtaLabel} ctaUrl={heroCtaUrl} />
+	<body class="bg-page text-white font-sans">
+		<div data-site-content class:list={{ "lg:mr-95": Astro.locals.isAdmin }}>
+			<Nav {steamUrl} />
 			<slot />
 		</div>
 

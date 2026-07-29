@@ -22,13 +22,13 @@
 <div class="flex items-center gap-2">
   <input
     {id}
-    class="size-4 rounded border-white/20 bg-stone-950 text-brand-400 focus:ring-brand-400/40"
+    class="size-4 rounded border-[#d0d3d9] bg-white text-[#2f6fed] focus:ring-2 focus:ring-[#2f6fed]/25"
     type="checkbox"
     checked={value ?? false}
     {disabled}
     onchange={toggle}
   />
   {#if field.label}
-    <label for={id} class="text-xs font-medium text-stone-300">{field.label}</label>
+    <label for={id} class="text-[11.5px] font-medium text-[#3a3d42]">{field.label}</label>
   {/if}
 </div>

@@ -5,11 +5,11 @@ export type CollectionMode = "singleton" | "list";
 
 /**
  * Sidebar bucket for this collection: "content" (default) renders under
- * "Page Content", "settings" under "Settings" — for collections that aren't
+ * "Page Content", "general" under "General" — for collections that aren't
  * a single on-page section (e.g. social links, channel config) so the
  * sidebar doesn't imply a 1:1 mapping to a page section that doesn't exist.
  */
-export type CollectionGroup = "content" | "settings";
+export type CollectionGroup = "content" | "general";
 
 function buildItemShape<Fields extends Record<string, FieldDef>>(
   fields: Fields,
