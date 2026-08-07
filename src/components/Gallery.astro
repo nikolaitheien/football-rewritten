@@ -48,7 +48,11 @@ const [lead, ...rest] = items;
 						<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
 							<Icon name="tabler:zoom-in" class="h-10 w-10 text-white" />
 						</span>
-						{lead.caption && <span class="sr-only">{lead.caption}</span>}
+						{lead.caption && (
+							<span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pt-10 pb-3 text-left text-sm text-gray-200">
+								{lead.caption}
+							</span>
+						)}
 					</button>
 				) : (
 					<MediaSlot class="aspect-21/9 w-full rounded-lg" data-reveal />
