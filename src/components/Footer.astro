@@ -25,13 +25,13 @@ const year = new Date().getFullYear();
 
 <footer class="border-t border-gray-800">
 	<div class="mx-auto grid max-w-site gap-10 px-6 py-16 sm:grid-cols-[8fr_1fr_1fr]">
-		<div class="flex h-full flex-col" {...isAdmin ? { "data-cms-collection": "footer" } : {}}>
+		<div {...isAdmin ? { "data-cms-collection": "footer" } : {}}>
 			<p class="font-display text-lg uppercase">Football Rewritten</p>
 			<p class="mt-2 text-sm max-w-prose text-gray-400">
 				{footer.tagline}
 			</p>
-			<p class="mt-auto pt-6 text-xs text-gray-500">
-				© {year} Football Rewritten
+			<p class="mt-4 font-mono text-xs text-gray-500">
+				© {year} {footer.copyrightName}
 			</p>
 		</div>
 		<div>

@@ -107,7 +107,6 @@ export const cmsSchema = defineSchema({
         maxLength: 120,
         default: "Devlogs & Updates",
       }),
-      description: textarea({ label: "Description", maxLength: 300 }),
       channelId: text({
         label: "Channel ID",
         required: true,
@@ -200,6 +199,11 @@ export const cmsSchema = defineSchema({
         label: "Tagline",
         maxLength: 300,
         default: "A football management game rebuilt from the ground up.",
+      }),
+      copyrightName: text({
+        label: "Copyright Name",
+        maxLength: 120,
+        default: "Football Rewritten",
       }),
     },
   }),

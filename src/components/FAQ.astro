@@ -19,7 +19,7 @@ const { heading, items, isAdmin = false } = Astro.props;
 			class="mx-auto max-w-site-prose px-6 py-24 sm:py-35"
 			{...isAdmin ? { "data-cms-collection": "faq" } : {}}
 		>
-			<SectionHeading kicker="FAQ" heading={heading || "Frequently Asked Questions"} center />
+			<SectionHeading heading={heading || "Frequently Asked Questions"} center />
 			<div class="flex flex-col divide-y divide-gray-800 border-t border-b border-gray-800">
 				{items.map((item) => (
 					<details class="group" data-reveal data-faq-item>

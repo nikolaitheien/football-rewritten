@@ -27,7 +27,7 @@ const bioParagraphs = (data?.bio ?? "").split(/\n{2,}/).filter(Boolean);
 					<MediaSlot src={photoUrl} fit="natural" class="aspect-4/3 w-full rounded-lg" />
 				</div>
 				<div data-reveal>
-					<SectionHeading kicker="About" heading={data.heading || "Our Story"} class="mb-6" />
+					<SectionHeading heading={data.heading || "Our Story"} class="mb-6" />
 					<div class="flex flex-col gap-4 text-base text-gray-400">
 						{bioParagraphs.map((paragraph) => (
 							<p>{paragraph}</p>

@@ -20,11 +20,7 @@ const itemCount = String(items.length).padStart(2, "0");
 			class="mx-auto max-w-site px-6 py-24 sm:py-35"
 			{...isAdmin ? { "data-cms-collection": "features" } : {}}
 		>
-			<SectionHeading
-				kicker="Features"
-				heading={heading || "What's In The Game"}
-				lede="A deep management sim and a playable 3D match engine, in the same save."
-			/>
+			<SectionHeading heading={heading || "What's In The Game"} />
 
 			<div class="mt-10 grid gap-8 md:grid-cols-[1fr_0.85fr] md:items-start">
 				<div class="flex flex-col" data-feature-rows>

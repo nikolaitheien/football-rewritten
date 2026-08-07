@@ -30,12 +30,7 @@ const iconNames: Record<string, string> = {
 			{imageUrl && <img src={imageUrl} alt="" class="absolute inset-0 h-full w-full object-cover" />}
 			<div class="absolute inset-0 bg-page/75" />
 			<div class="relative mx-auto max-w-site px-6">
-				<SectionHeading
-					kicker="Pricing"
-					heading={heading || "Support the Project"}
-					lede="The game is crowdfunded. Backing the Patreon now is effectively a one-time pre-order."
-					center
-				/>
+				<SectionHeading heading={heading || "Support the Project"} center />
 				<div class="grid gap-6 sm:grid-cols-3">
 					{items.map((item) => (
 						<div
