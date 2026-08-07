@@ -19,7 +19,7 @@ const imageUrl = data?.image ? getPublicMediaUrl(data.image) : null;
 		>
 			{imageUrl && <img src={imageUrl} alt="" class="absolute inset-0 h-full w-full object-cover" />}
 			<div class="absolute inset-0 bg-page/60" />
-			<h2 class="relative mx-auto max-w-3xl px-6 text-center text-shadow-lg" data-reveal>
+			<h2 class="relative mx-auto max-w-site-prose px-6 text-center text-shadow-lg" data-reveal>
 				{data.heading}
 			</h2>
 		</section>
