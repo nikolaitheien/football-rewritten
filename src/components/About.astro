@@ -1,8 +1,5 @@
 ---
 import type { CmsAbout } from "../lib/site-content";
-import { getPublicMediaUrl } from "../modules/nikocms/media";
-import MediaSlot from "./MediaSlot.astro";
-import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
 	data?: CmsAbout | null;
@@ -11,7 +8,6 @@ interface Props {
 
 const { data, isAdmin = false } = Astro.props;
 
-const photoUrl = data?.photo ? getPublicMediaUrl(data.photo) : null;
 const bioParagraphs = (data?.bio ?? "").split(/\n{2,}/).filter(Boolean);
 ---
 
@@ -22,19 +18,97 @@ const bioParagraphs = (data?.bio ?? "").split(/\n{2,}/).filter(Boolean);
 			class="mx-auto max-w-site px-6 py-24 sm:py-35"
 			{...isAdmin ? { "data-cms-collection": "about" } : {}}
 		>
-			<div class="grid gap-12 md:grid-cols-2 md:items-center">
-				<div data-reveal>
-					<MediaSlot src={photoUrl} fit="natural" class="aspect-4/3 w-full rounded-lg" />
-				</div>
-				<div data-reveal>
-					<SectionHeading heading={data.heading || "Our Story"} class="mb-6" />
-					<div class="flex flex-col gap-4 text-base text-gray-400">
-						{bioParagraphs.map((paragraph) => (
-							<p>{paragraph}</p>
-						))}
-					</div>
-				</div>
+			<h2 class="about-heading" data-reveal>
+				{data.heading || "About the Project"}
+			</h2>
+
+			<div class="about-body" data-reveal>
+				{bioParagraphs.map((paragraph) => (
+					<p>{paragraph}</p>
+				))}
+			</div>
+
+			<div class="about-signature" data-reveal>
+				<p class="about-signature-name">Harry</p>
+				<p class="about-signature-role">Geografifa — sole developer</p>
 			</div>
 		</section>
 	)
 }
+
+<style>
+	.about-heading {
+		max-width: 14ch;
+		margin-bottom: 1.5rem;
+		font-family: var(--font-display);
+		font-size: clamp(2rem, 4.4vw, 4.25rem);
+		font-weight: 700;
+		line-height: 0.98;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: white;
+	}
+
+	.about-body {
+		columns: 2;
+		column-gap: 2rem;
+		column-rule: 1px solid rgb(255 255 255 / 0.09);
+		border-top: 1px solid rgb(255 255 255 / 0.16);
+		border-bottom: 1px solid rgb(255 255 255 / 0.09);
+		padding-block: 1.5rem;
+	}
+
+	@media (max-width: 899px) {
+		.about-body {
+			columns: 1;
+		}
+	}
+
+	.about-body p {
+		margin: 0;
+		font-family: var(--font-sans);
+		font-weight: 400;
+		font-size: 17px;
+		line-height: 1.68;
+		color: #c6d2dd;
+		text-wrap: pretty;
+	}
+
+	.about-body p:not(:last-child) {
+		margin-bottom: 1.4em;
+	}
+
+	.about-signature {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 7px;
+		padding-top: 1.5rem;
+	}
+
+	@media (max-width: 759px) {
+		.about-signature {
+			align-items: flex-start;
+		}
+	}
+
+	.about-signature-name {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: 15px;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+		color: white;
+	}
+
+	.about-signature-role {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		text-transform: uppercase;
+		letter-spacing: 0.2em;
+		color: #455568;
+		white-space: nowrap;
+	}
+</style>

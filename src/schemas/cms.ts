@@ -53,7 +53,6 @@ export const cmsSchema = defineSchema({
     fields: {
       heading: text({ label: "Heading", maxLength: 120 }),
       bio: textarea({ label: "Bio", maxLength: 5_000 }),
-      photo: image({ label: "Photo" }),
     },
   }),
 

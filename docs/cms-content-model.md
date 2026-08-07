@@ -61,7 +61,8 @@ heading (`group: "general"`) rather than interleaved with page sections.
 - **`banner`** is a single full-bleed image + heading section between About
   and Features — no separate collection existed for this before; it's a
   standalone singleton rather than folded into `about` because it has its
-  own image, distinct from `about.photo`.
+  own image. `about` itself is a text-only editorial spread (heading + bio),
+  with no image field.
 - List collections may declare an optional collection-level `image` field
   alongside their `heading` (`defineCollection`'s third overload in
   `src/modules/nikocms/content/models/collection.ts`, stored as `{ heading,
@@ -99,7 +100,7 @@ heading (`group: "general"`) rather than interleaved with page sections.
 
 ## Media
 
-Every image/video field (`gallery.image`, `about.photo`, `trailer.videoUrl`/
+Every image/video field (`gallery.image`, `trailer.videoUrl`/
 `posterImage`, etc.) stores an R2 object key, rendered as a same-origin
 `/media/<key>` path (`getPublicMediaUrl`) and served by
 `src/pages/media/[...key].ts` from the `MEDIA` R2 binding, with byte-range/
