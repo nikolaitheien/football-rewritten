@@ -1,6 +1,5 @@
 ---
 import type { CmsFaqItem } from "../lib/site-content";
-import Icon from "./Icon.astro";
 import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
@@ -20,45 +19,153 @@ const { heading, items, isAdmin = false } = Astro.props;
 			{...isAdmin ? { "data-cms-collection": "faq" } : {}}
 		>
 			<SectionHeading heading={heading || "Frequently Asked Questions"} center />
-			<div class="flex flex-col divide-y divide-gray-800 border-t border-b border-gray-800">
+			<div class="faq-list">
 				{items.map((item) => (
-					<details class="group" data-reveal data-faq-item>
-						<summary class="flex cursor-pointer items-center justify-between gap-4 py-5">
-							<h3 class="text-xl">{item.question}</h3>
-							<Icon
-								name="tabler:chevron-down"
-								class="h-5 w-5 shrink-0 text-gray-500 transition-transform group-open:rotate-180"
-							/>
+					<details class="faq-row" data-reveal data-faq-item>
+						<summary class="faq-header">
+							<h3 class="faq-question">{item.question}</h3>
+							<span class="faq-icon" aria-hidden="true">
+								<svg viewBox="0 0 17 17" fill="none" aria-hidden="true" focusable="false">
+									<line x1="8.5" y1="2" x2="8.5" y2="15" />
+									<line x1="2" y1="8.5" x2="15" y2="8.5" />
+								</svg>
+							</span>
 						</summary>
-						<div data-faq-answer>
-							<p class="pb-5 text-sm text-gray-400">{item.answer}</p>
+						<div class="faq-answer-wrap" data-faq-answer>
+							<p class="faq-answer">{item.answer}</p>
 						</div>
 					</details>
 				))}
+				<div class="faq-list-end" />
 			</div>
 		</section>
 	)
 }
 
 <style>
+	.faq-list {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.faq-row {
+		border-top: 1px solid rgb(255 255 255 / 0.09);
+		cursor: pointer;
+		transition: opacity 160ms ease;
+	}
+
+	.faq-row:hover {
+		opacity: 0.82;
+	}
+
+	.faq-row[data-expanded="true"] {
+		border-top-color: rgb(255 255 255 / 0.16);
+	}
+
+	.faq-list-end {
+		border-top: 1px solid rgb(255 255 255 / 0.09);
+	}
+
 	/* Hide the native disclosure triangle — Firefox honors list-style,
 	   WebKit/Chrome need the marker pseudo-element hidden separately. */
-	summary {
+	.faq-header {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		gap: 1rem;
+		padding-block: 22px;
+		cursor: pointer;
 		list-style: none;
 	}
 
-	summary::-webkit-details-marker {
+	.faq-header::-webkit-details-marker {
 		display: none;
+	}
+
+	.faq-question {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: clamp(15px, 1.5vw, 18px);
+		font-weight: 700;
+		line-height: 1.32;
+		letter-spacing: 0.045em;
+		text-transform: uppercase;
+		color: var(--color-gray-400);
+		transition: color 160ms ease;
+	}
+
+	.faq-row[data-expanded="true"] .faq-question {
+		color: white;
+	}
+
+	.faq-icon {
+		display: flex;
+		height: 17px;
+		width: 17px;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		color: var(--color-gray-600);
+		transition:
+			color 160ms ease,
+			transform 560ms cubic-bezier(0.16, 0.84, 0.44, 1);
+	}
+
+	.faq-icon svg {
+		height: 100%;
+		width: 100%;
+	}
+
+	.faq-icon line {
+		stroke: currentColor;
+		stroke-width: 1.75;
+		stroke-linecap: round;
+	}
+
+	.faq-row[data-expanded="true"] .faq-icon {
+		color: var(--color-brand-400);
+		transform: rotate(135deg);
+	}
+
+	.faq-answer {
+		margin: 0;
+		max-width: 640px;
+		padding-bottom: 26px;
+		font-size: 17px;
+		line-height: 1.68;
+		color: var(--color-gray-400);
+		text-wrap: pretty;
+		opacity: 0;
+		transition: opacity 560ms cubic-bezier(0.16, 0.84, 0.44, 1);
+	}
+
+	.faq-row[data-expanded="true"] .faq-answer {
+		opacity: 1;
 	}
 </style>
 
 <script is:inline nonce={Astro.locals.cspNonce}>
 	// Native <details> can't animate its own close (the browser hides the
 	// content the instant the `open` attribute is removed, before any CSS
-	// transition gets a frame to run) — only opening ever animated. Driving
-	// both directions through the Web Animations API on the element's own
-	// height, and only flipping `open` once the animation finishes closing,
-	// is the standard workaround.
+	// transition gets a frame to run) — only opening ever animates for free.
+	// Driving both directions through the Web Animations API on the
+	// element's own height, and only flipping `open` off once the closing
+	// animation finishes, is the standard workaround. Without JS, summary
+	// clicks still fall back to the browser's native (unanimated) toggle.
+	//
+	// `data-expanded` (not the native `open` attribute) drives the color/
+	// icon CSS transitions above — it flips synchronously at the start of
+	// both directions, in step with the height animation, whereas `open`
+	// itself only flips off at the very end of a close.
+	//
+	// No requestAnimationFrame here on purpose: reading getBoundingClientRect
+	// already forces a synchronous layout, so deferring the animate() call
+	// to next frame only opened a window where a rapid second click could
+	// land between "open flipped true" and "animation actually started" —
+	// `details.open` would already read true (so the click ran collapse())
+	// while nothing existed yet to cancel, and the deferred expand callback
+	// then fired afterward and clobbered it. That's what caused the
+	// glitching/no-animation/stuck-until-mouse-move symptoms.
 	function initFaqAccordions() {
 		for (const details of document.querySelectorAll("[data-faq-item]")) {
 			const summary = details.querySelector(":scope > summary");
@@ -69,7 +176,6 @@ const { heading, items, isAdmin = false } = Astro.props;
 
 			summary.addEventListener("click", (event) => {
 				event.preventDefault();
-				details.style.overflow = "hidden";
 				if (details.open) {
 					collapse();
 				} else {
@@ -81,11 +187,16 @@ const { heading, items, isAdmin = false } = Astro.props;
 				return details.getBoundingClientRect().height;
 			}
 
-			function runAnimation(endHeight, onFinish) {
+			// startHeight is captured by the caller, before this cancels any
+			// in-flight animation — canceling reverts the box to its
+			// pre-animation style, so measuring after cancel() would read
+			// that stale value instead of wherever the row actually was.
+			function runAnimation(startHeight, endHeight, onFinish) {
 				animation?.cancel();
+				details.style.overflow = "hidden";
 				animation = details.animate(
-					{ height: [`${currentHeight()}px`, `${endHeight}px`] },
-					{ duration: 200, easing: "ease-out" },
+					{ height: [`${startHeight}px`, `${endHeight}px`] },
+					{ duration: 560, easing: "cubic-bezier(0.16, 0.84, 0.44, 1)" },
 				);
 				animation.onfinish = () => {
 					animation = null;
@@ -96,17 +207,18 @@ const { heading, items, isAdmin = false } = Astro.props;
 			}
 
 			function expand() {
-				details.style.height = `${currentHeight()}px`;
+				const startHeight = currentHeight();
 				details.open = true;
-				requestAnimationFrame(() => {
-					const endHeight = summary.getBoundingClientRect().height + answer.getBoundingClientRect().height;
-					runAnimation(endHeight, () => {});
-				});
+				details.setAttribute("data-expanded", "true");
+				const endHeight = summary.getBoundingClientRect().height + answer.getBoundingClientRect().height;
+				runAnimation(startHeight, endHeight, () => {});
 			}
 
 			function collapse() {
+				const startHeight = currentHeight();
+				details.setAttribute("data-expanded", "false");
 				const endHeight = summary.getBoundingClientRect().height;
-				runAnimation(endHeight, () => {
+				runAnimation(startHeight, endHeight, () => {
 					details.open = false;
 				});
 			}
