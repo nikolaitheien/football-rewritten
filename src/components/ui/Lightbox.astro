@@ -40,18 +40,20 @@ const { cspNonce } = Astro.locals;
 		>
 			<Icon name="tabler:chevron-right" class="h-5 w-5" />
 		</button>
-		<img
-			data-gallery-image
-			src=""
-			alt=""
-			class="max-h-[85vh] w-full rounded-xl object-contain shadow-2xl shadow-black/60 ring-1 ring-white/10"
-		/>
-		<p
-			data-gallery-caption
-			class="mx-auto mt-3 w-fit max-w-[90%] rounded-full border border-white/10 bg-white/10 px-4 py-1.5 text-center text-sm text-gray-100 backdrop-blur-md empty:hidden"
-		/>
+		<figure class="m-0">
+			<img
+				data-gallery-image
+				src=""
+				alt=""
+				class="max-h-[85vh] w-full rounded-xl object-contain shadow-2xl shadow-black/60 ring-1 ring-white/10"
+			/>
+			<figcaption
+				data-gallery-caption
+				class="mx-auto mt-3 w-fit max-w-[90%] rounded-full border border-white/10 bg-white/10 px-4 py-1.5 text-center text-sm text-gray-100 backdrop-blur-md empty:hidden"
+			/>
+		</figure>
 	</div>
-	<div data-gallery-thumbs class="mt-4 flex justify-center gap-2 overflow-x-auto px-1 pb-1"></div>
+	<ul data-gallery-thumbs class="mt-4 flex justify-center gap-2 overflow-x-auto px-1 pb-1"></ul>
 </dialog>
 
 <style>
@@ -71,7 +73,7 @@ const { cspNonce } = Astro.locals;
 			return {
 				src: img?.getAttribute("src") ?? "",
 				alt: img?.getAttribute("alt") ?? "",
-				caption: trigger.querySelector("[data-caption]")?.textContent ?? "",
+				caption: trigger.closest("figure")?.querySelector("[data-caption]")?.textContent ?? "",
 			};
 		});
 
@@ -99,7 +101,9 @@ const { cspNonce } = Astro.locals;
 						thumbImg.className = "h-full w-full object-cover";
 						button.append(thumbImg);
 
-						thumbsEl.append(button);
+						const listItem = document.createElement("li");
+						listItem.append(button);
+						thumbsEl.append(listItem);
 						return button;
 					})
 				: [];

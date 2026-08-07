@@ -75,7 +75,10 @@ const canonicalURL = new URL(Astro.url.pathname, SITE_URL).toString();
 	<body class="bg-page text-white font-sans">
 		<div data-site-content class:list={{ "lg:mr-95": Astro.locals.isAdmin }}>
 			<Nav />
-			<slot />
+			<main>
+				<slot />
+			</main>
+			<slot name="footer" />
 		</div>
 
 		<div

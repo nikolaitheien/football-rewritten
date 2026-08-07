@@ -33,59 +33,65 @@ const [lead, ...rest] = itemsWithImage;
 		>
 			<SectionHeading heading={heading || "Screenshots & Media"} />
 			<div class="flex flex-col gap-4">
-				<button
-					type="button"
-					class="group relative overflow-hidden rounded-lg"
-					data-gallery-trigger
-					data-index={imageIndexByItem.get(lead)}
-					data-reveal
-				>
-					<img
-						src={getPublicMediaUrl(lead.image)}
-						alt={lead.alt}
-						loading="lazy"
-						class="aspect-21/9 w-full object-cover transition-transform duration-300 group-hover:scale-105"
-					/>
-					<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
-						<Icon name="tabler:zoom-in" class="h-10 w-10 text-white" />
-					</span>
+				<figure class="group relative m-0 overflow-hidden rounded-lg">
+					<button
+						type="button"
+						class="relative block w-full"
+						data-gallery-trigger
+						data-index={imageIndexByItem.get(lead)}
+						data-reveal
+					>
+						<img
+							src={getPublicMediaUrl(lead.image)}
+							alt={lead.alt}
+							loading="lazy"
+							class="aspect-21/9 w-full object-cover transition-transform duration-300 group-hover:scale-105"
+						/>
+						<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
+							<Icon name="tabler:zoom-in" class="h-10 w-10 text-white" />
+						</span>
+					</button>
 					{lead.caption && (
-						<span
+						<figcaption
 							data-caption
-							class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-4 pt-10 pb-3 text-left text-sm text-gray-200"
+							class="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-4 pt-10 pb-3 text-left text-sm text-gray-200"
 						>
 							{lead.caption}
-						</span>
+						</figcaption>
 					)}
-				</button>
+				</figure>
 
 				{rest.length > 0 && (
-					<div class="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
+					<ul class="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
 						{rest.map((item) => (
-							<button
-								type="button"
-								class="group relative overflow-hidden rounded-lg"
-								data-gallery-trigger
-								data-index={imageIndexByItem.get(item)}
-								data-reveal
-							>
-								<img
-									src={getPublicMediaUrl(item.image)}
-									alt={item.alt}
-									loading="lazy"
-									class="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
-								/>
-								<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
-									<Icon name="tabler:zoom-in" class="h-8 w-8 text-white" />
-								</span>
-								{item.caption && (
-									<span data-caption class="sr-only">
-										{item.caption}
-									</span>
-								)}
-							</button>
+							<li>
+								<figure class="group relative m-0 overflow-hidden rounded-lg">
+									<button
+										type="button"
+										class="relative block w-full"
+										data-gallery-trigger
+										data-index={imageIndexByItem.get(item)}
+										data-reveal
+									>
+										<img
+											src={getPublicMediaUrl(item.image)}
+											alt={item.alt}
+											loading="lazy"
+											class="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
+										/>
+										<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
+											<Icon name="tabler:zoom-in" class="h-8 w-8 text-white" />
+										</span>
+									</button>
+									{item.caption && (
+										<figcaption data-caption class="sr-only">
+											{item.caption}
+										</figcaption>
+									)}
+								</figure>
+							</li>
 						))}
-					</div>
+					</ul>
 				)}
 			</div>
 

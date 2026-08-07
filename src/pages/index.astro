@@ -69,5 +69,5 @@ const jsonLd = [
 	<Pricing heading={pricing.heading} image={pricing.image} items={pricing.items} {isAdmin} />
 	<FAQ heading={faq.heading} items={faq.items} {isAdmin} />
 	<BottomCta data={bottomCta} {socials} {isAdmin} />
-	<Footer {socials} {footer} {isAdmin} />
+	<Footer slot="footer" {socials} {footer} {isAdmin} />
 </Layout>

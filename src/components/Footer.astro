@@ -34,7 +34,7 @@ const year = new Date().getFullYear();
 				© {year} {footer.copyrightName}
 			</p>
 		</div>
-		<div>
+		<nav aria-label="Footer">
 			<p class="font-mono text-[11px] font-semibold tracking-eyebrow text-gray-500 uppercase">
 				Navigate
 			</p>
@@ -47,24 +47,26 @@ const year = new Date().getFullYear();
 					</li>
 				))}
 			</ul>
-		</div>
+		</nav>
 		<div {...isAdmin ? { "data-cms-collection": "socials" } : {}}>
 			<p class="font-mono text-[11px] font-semibold tracking-eyebrow text-gray-500 uppercase">
 				Follow
 			</p>
-			<div class="mt-4 grid w-fit grid-cols-2 gap-3">
+			<ul class="mt-4 grid w-fit grid-cols-2 gap-3">
 				{socialLinks.map((link) => (
-					<a
-						href={link.url}
-						target="_blank"
-						rel="noreferrer"
-						class="rounded-full border border-gray-700 p-2 transition-colors hover:border-brand-400 hover:text-brand-400"
-						aria-label={link.platform}
-					>
-						<Icon name={link.icon} class="h-5 w-5" />
-					</a>
+					<li>
+						<a
+							href={link.url}
+							target="_blank"
+							rel="noreferrer"
+							class="block rounded-full border border-gray-700 p-2 transition-colors hover:border-brand-400 hover:text-brand-400"
+							aria-label={link.platform}
+						>
+							<Icon name={link.icon} class="h-5 w-5" />
+						</a>
+					</li>
 				))}
-			</div>
+			</ul>
 		</div>
 	</div>
 </footer>

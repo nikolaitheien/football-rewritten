@@ -23,40 +23,42 @@ const itemCount = String(items.length).padStart(2, "0");
 			<SectionHeading heading={heading || "What's In The Game"} />
 
 			<div class="mt-10 grid gap-8 md:grid-cols-[1fr_0.85fr] md:items-start">
-				<div class="flex flex-col" data-feature-rows>
+				<ul class="flex flex-col" data-feature-rows>
 					{items.map((item, index) => (
-						<button
-							type="button"
-							class="group flex flex-col gap-2 border-b border-gray-800 py-6 text-left first:pt-0 last:border-b-0"
-							data-feature-trigger
-							data-index={index}
-							aria-current={index === 0 ? "true" : "false"}
-						>
-							<div class="flex items-baseline gap-3">
-								<span class="font-mono text-xs text-gray-600" aria-hidden="true">
-									{String(index + 1).padStart(2, "0")}
-								</span>
-								<h3
-									class:list={[
-										"text-xl transition-colors",
-										index === 0 ? "text-brand-400" : "text-white group-hover:text-brand-400",
-									]}
-									data-feature-title-trigger
-								>
-									{item.title}
-								</h3>
-							</div>
-							{item.description && <p class="pl-7 text-sm text-gray-400">{item.description}</p>}
-							{item.highlights && item.highlights.length > 0 && (
-								<ul class="flex flex-wrap gap-x-4 gap-y-1 pl-7 font-mono text-[11px] tracking-wide text-gray-500 uppercase">
-									{item.highlights.map((highlight) => (
-										<li>{highlight}</li>
-									))}
-								</ul>
-							)}
-						</button>
+						<li class="border-b border-gray-800 first:pt-0 last:border-b-0">
+							<button
+								type="button"
+								class="group flex w-full flex-col gap-2 py-6 text-left"
+								data-feature-trigger
+								data-index={index}
+								aria-current={index === 0 ? "true" : "false"}
+							>
+								<div class="flex items-baseline gap-3">
+									<span class="font-mono text-xs text-gray-600" aria-hidden="true">
+										{String(index + 1).padStart(2, "0")}
+									</span>
+									<h3
+										class:list={[
+											"text-xl transition-colors",
+											index === 0 ? "text-brand-400" : "text-white group-hover:text-brand-400",
+										]}
+										data-feature-title-trigger
+									>
+										{item.title}
+									</h3>
+								</div>
+								{item.description && <p class="pl-7 text-sm text-gray-400">{item.description}</p>}
+								{item.highlights && item.highlights.length > 0 && (
+									<ul class="flex flex-wrap gap-x-4 gap-y-1 pl-7 font-mono text-[11px] tracking-wide text-gray-500 uppercase">
+										{item.highlights.map((highlight) => (
+											<li>{highlight}</li>
+										))}
+									</ul>
+								)}
+							</button>
+						</li>
 					))}
-				</div>
+				</ul>
 
 				<div
 					class="relative aspect-4/5 overflow-hidden rounded-lg border border-white/10 bg-surface shadow-2xl shadow-black/40 md:sticky md:top-28"
