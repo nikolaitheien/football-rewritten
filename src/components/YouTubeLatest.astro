@@ -104,17 +104,26 @@ function formatPublishedDate(publishedAt: string) {
 }
 
 <style>
-	/* Fades the right edge to hint there's more to scroll to. Cleared once
-	   actually scrolled to the end (see initReel below) — otherwise the last
-	   video stays permanently faded even with nothing left to scroll to. */
+	/* Fades whichever edge has more to scroll to. Each side's fade width
+	   shrinks smoothly as the reel nears that edge (see updateEdgeMask
+	   below), so it eases away instead of snapping off. */
 	[data-reel] {
-		mask-image: linear-gradient(to right, black 90%, transparent 100%);
-		-webkit-mask-image: linear-gradient(to right, black 90%, transparent 100%);
-	}
-
-	[data-reel].at-end {
-		mask-image: none;
-		-webkit-mask-image: none;
+		--reel-fade-left: 0px;
+		--reel-fade-right: 0px;
+		mask-image: linear-gradient(
+			to right,
+			transparent 0%,
+			black var(--reel-fade-left),
+			black calc(100% - var(--reel-fade-right)),
+			transparent 100%
+		);
+		-webkit-mask-image: linear-gradient(
+			to right,
+			transparent 0%,
+			black var(--reel-fade-left),
+			black calc(100% - var(--reel-fade-right)),
+			transparent 100%
+		);
 	}
 
 	/* Muted grey scrollbar instead of the browser default. */
@@ -149,8 +158,12 @@ function formatPublishedDate(publishedAt: string) {
 		if (!reel) return;
 
 		function updateEdgeMask() {
-			const atEnd = reel.scrollLeft + reel.clientWidth >= reel.scrollWidth - 1;
-			reel.classList.toggle("at-end", atEnd);
+			const maxFadeWidth = reel.clientWidth * 0.1;
+			const remaining = reel.scrollWidth - reel.clientWidth - reel.scrollLeft;
+			const fadeLeft = Math.max(0, Math.min(maxFadeWidth, reel.scrollLeft));
+			const fadeRight = Math.max(0, Math.min(maxFadeWidth, remaining));
+			reel.style.setProperty("--reel-fade-left", `${fadeLeft}px`);
+			reel.style.setProperty("--reel-fade-right", `${fadeRight}px`);
 		}
 
 		function scroll(direction) {
