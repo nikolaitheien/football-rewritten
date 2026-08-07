@@ -11,10 +11,41 @@ export type CollectionMode = "singleton" | "list";
  */
 export type CollectionGroup = "content" | "general";
 
+/**
+ * Resolves each field's own default (every field builder in `fields.ts`
+ * sets one) into a plain object — used to give a collection-level object
+ * schema a *complete* `.default()` value, so that a schema change adding a
+ * brand-new collection/section (a key that's simply absent from
+ * already-stored content, not just one of its fields) still parses old
+ * documents instead of throwing. A bare `.default({})` wouldn't do this:
+ * Zod substitutes a `.default()` value verbatim rather than re-parsing it,
+ * so an empty object would skip every field's own default too.
+ */
+function defaultForFields<Fields extends Record<string, FieldDef>>(
+  fields: Fields,
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const [key, field] of Object.entries(fields)) {
+    result[key] = field.zod.parse(undefined);
+  }
+  return result;
+}
+
 function buildItemShape<Fields extends Record<string, FieldDef>>(
   fields: Fields,
 ) {
-  return z.object(fieldsToShape(fields)).strict();
+  const shape = z.object(fieldsToShape(fields)).strict();
+  // Zod v4's `.default()` overloads compute their expected argument type by
+  // re-deriving the object's shape from `Fields` inline (not via `z.infer`),
+  // which TypeScript can't prove a generically-built `Record` matches —
+  // this is a type-level-only mismatch (defaultForFields resolves the same
+  // per-field defaults Zod itself would), so the cast is safe. Must stay
+  // lazy (a callback, not a precomputed value): fields with `required: true`
+  // have no default and throw inside defaultForFields, which is fine for a
+  // default that's never actually needed (e.g. every current collection is
+  // already present in stored content) but would blow up eagerly for every
+  // collection/list-item shape at schema-definition time otherwise.
+  return shape.default(() => defaultForFields(fields) as never);
 }
 
 export interface CollectionDef<
@@ -34,6 +65,13 @@ export interface CollectionDef<
    * is the second, admin-editable heading shown under it.
    */
   readonly heading?: FieldDef;
+  /**
+   * For list collections only: an editable section-level background image,
+   * stored alongside `items`/`heading` rather than one-per-item — for
+   * sections with a single shared backdrop (e.g. a pricing band photo)
+   * rather than per-item imagery.
+   */
+  readonly image?: FieldDef;
   readonly zod: z.ZodType;
 }
 
@@ -56,7 +94,28 @@ function buildListWithHeadingZod<
 >(fields: Fields, headingZod: HeadingZod) {
   return z
     .object({ heading: headingZod, items: buildListZod(fields) })
-    .strict();
+    .strict()
+    .default(() => ({ heading: headingZod.parse(undefined), items: [] }));
+}
+
+/** Same rationale as buildListWithHeadingZod above, extended with a second optional collection-level field. */
+function buildListWithHeadingAndImageZod<
+  Fields extends Record<string, FieldDef>,
+  HeadingZod extends z.ZodType,
+  ImageZod extends z.ZodType,
+>(fields: Fields, headingZod: HeadingZod, imageZod: ImageZod) {
+  return z
+    .object({
+      heading: headingZod,
+      image: imageZod,
+      items: buildListZod(fields),
+    })
+    .strict()
+    .default(() => ({
+      heading: headingZod.parse(undefined),
+      image: imageZod.parse(undefined),
+      items: [],
+    }));
 }
 
 /**
@@ -79,6 +138,28 @@ export function defineCollection<
   itemLabelField?: keyof Fields & string;
   group?: CollectionGroup;
   zod: ReturnType<typeof buildItemShape<Fields>>;
+};
+export function defineCollection<
+  Fields extends Record<string, FieldDef>,
+  Heading extends FieldDef,
+  Image extends FieldDef,
+>(options: {
+  mode: "list";
+  fields: Fields;
+  heading: Heading;
+  image: Image;
+  itemLabelField?: keyof Fields & string;
+  group?: CollectionGroup;
+}): {
+  mode: "list";
+  fields: Fields;
+  heading: Heading;
+  image: Image;
+  itemLabelField?: keyof Fields & string;
+  group?: CollectionGroup;
+  zod: ReturnType<
+    typeof buildListWithHeadingAndImageZod<Fields, Heading["zod"], Image["zod"]>
+  >;
 };
 export function defineCollection<
   Fields extends Record<string, FieldDef>,
@@ -114,34 +195,51 @@ export function defineCollection<
 export function defineCollection<
   Fields extends Record<string, FieldDef>,
   Heading extends FieldDef = FieldDef,
+  Image extends FieldDef = FieldDef,
 >(options: {
   mode: CollectionMode;
   fields: Fields;
   heading?: Heading;
+  image?: Image;
   itemLabelField?: keyof Fields & string;
   group?: CollectionGroup;
 }): {
   mode: CollectionMode;
   fields: Fields;
   heading?: Heading;
+  image?: Image;
   itemLabelField?: keyof Fields & string;
   group?: CollectionGroup;
   zod:
     | ReturnType<typeof buildItemShape<Fields>>
     | ReturnType<typeof buildListZod<Fields>>
-    | ReturnType<typeof buildListWithHeadingZod<Fields, Heading["zod"]>>;
+    | ReturnType<typeof buildListWithHeadingZod<Fields, Heading["zod"]>>
+    | ReturnType<
+        typeof buildListWithHeadingAndImageZod<
+          Fields,
+          Heading["zod"],
+          Image["zod"]
+        >
+      >;
 } {
   const zod =
     options.mode === "singleton"
       ? buildItemShape(options.fields)
-      : options.heading
-        ? buildListWithHeadingZod(options.fields, options.heading.zod)
-        : buildListZod(options.fields);
+      : options.heading && options.image
+        ? buildListWithHeadingAndImageZod(
+            options.fields,
+            options.heading.zod,
+            options.image.zod,
+          )
+        : options.heading
+          ? buildListWithHeadingZod(options.fields, options.heading.zod)
+          : buildListZod(options.fields);
 
   return {
     mode: options.mode,
     fields: options.fields,
     heading: options.heading,
+    image: options.image,
     itemLabelField: options.itemLabelField,
     group: options.group,
     zod,

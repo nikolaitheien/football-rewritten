@@ -1,7 +1,7 @@
 ---
 import type { CmsTrailer } from "../lib/site-content";
 import { getPublicMediaUrl } from "../modules/nikocms/media";
-import SectionHeading from "./SectionHeading.astro";
+import Icon from "./Icon.astro";
 
 interface Props {
 	data?: CmsTrailer | null;
@@ -17,14 +17,16 @@ const posterUrl = data?.posterImage ? getPublicMediaUrl(data.posterImage) : unde
 	data?.videoUrl && (
 		<section
 			id="trailer"
-			class="mx-auto max-w-site-prose px-6 py-16"
+			class="mx-auto max-w-site-prose px-6 py-24 sm:py-35"
 			{...isAdmin ? { "data-cms-collection": "trailer" } : {}}
 		>
-			{data.heading && <SectionHeading kicker="Trailer" heading={data.heading} center />}
-			<div class="relative aspect-video w-full bg-surface" data-reveal>
+			<div
+				class="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-surface shadow-2xl shadow-black/40"
+				data-reveal
+			>
 				<video
-					class="absolute inset-0 h-full w-full"
-					autoplay
+					class="absolute inset-0 h-full w-full object-cover"
+					data-trailer-video
 					muted
 					loop
 					playsinline
@@ -33,7 +35,55 @@ const posterUrl = data?.posterImage ? getPublicMediaUrl(data.posterImage) : unde
 				>
 					<source src={videoUrl} type="video/mp4" />
 				</video>
+
+				<button
+					type="button"
+					class="group absolute inset-0 flex flex-col items-center justify-center gap-5 px-6 text-center"
+					data-trailer-trigger
+					aria-label="Play the trailer with sound"
+				>
+					<span class="absolute inset-0 bg-page/35" />
+					<span class="relative flex h-20 w-20 items-center justify-center rounded-full bg-brand-500/90 text-white shadow-lg transition-transform duration-200 group-hover:scale-110">
+						<Icon name="tabler:player-play-filled" class="h-7 w-7" />
+					</span>
+					<h2 class="relative text-shadow-lg">{data.heading || "Announcement Trailer"}</h2>
+					<span class="relative font-mono text-[11px] tracking-eyebrow text-gray-300 uppercase" data-trailer-caption>
+						Pre-alpha footage
+					</span>
+				</button>
 			</div>
 		</section>
 	)
 }
+
+<script is:inline nonce={Astro.locals.cspNonce}>
+	function initTrailer() {
+		const video = document.querySelector("[data-trailer-video]");
+		const trigger = document.querySelector("[data-trailer-trigger]");
+		const caption = document.querySelector("[data-trailer-caption]");
+		if (!video || !trigger) return;
+
+		video.addEventListener("loadedmetadata", () => {
+			if (!Number.isFinite(video.duration) || !caption) return;
+			const minutes = Math.floor(video.duration / 60);
+			const seconds = Math.round(video.duration % 60)
+				.toString()
+				.padStart(2, "0");
+			caption.textContent = `${minutes}:${seconds} · Pre-alpha footage`;
+		});
+
+		trigger.addEventListener("click", () => {
+			trigger.remove();
+			video.muted = false;
+			video.loop = false;
+			video.controls = true;
+			video.play();
+		});
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initTrailer);
+	} else {
+		initTrailer();
+	}
+</script>

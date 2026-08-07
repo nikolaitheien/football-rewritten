@@ -43,10 +43,10 @@ the real `z.object()`/`z.array()` calls rather than hand-reconstructing
 Zod's generic internals — either one collapses every collection's inferred
 shape to `Record<string, unknown>`.
 
-### Current collections (10)
+### Current collections (12)
 
-Singletons: `hero`, `trailer`, `about`, `youtube`, `socials`, `footer`.
-Lists: `gallery`, `features`, `pricing`, `faq`.
+Singletons: `hero`, `trailer`, `about`, `banner`, `youtube`, `bottomCta`,
+`socials`, `footer`. Lists: `features`, `gallery`, `pricing`, `faq`.
 
 Collection order in `cms.ts` drives the admin sidebar's accordion order —
 kept in the same top-to-bottom order the sections render in
@@ -55,6 +55,19 @@ kept in the same top-to-bottom order the sections render in
 single on-page section, grouped at the end under the sidebar's "General"
 heading (`group: "general"`) rather than interleaved with page sections.
 
+- **`bottomCta`** is the closing "Wishlist it now" section before the
+  footer — heading, body text, and an optional background image, same
+  shape as `banner`.
+- **`banner`** is a single full-bleed image + heading section between About
+  and Features — no separate collection existed for this before; it's a
+  standalone singleton rather than folded into `about` because it has its
+  own image, distinct from `about.photo`.
+- List collections may declare an optional collection-level `image` field
+  alongside their `heading` (`defineCollection`'s third overload in
+  `src/modules/nikocms/content/models/collection.ts`, stored as `{ heading,
+  image, items }`) — for a single shared section backdrop rather than
+  per-item imagery. `pricing.image` is the only user of this today (its
+  full-bleed background photo).
 - **`features`** answers "what" (game capabilities, not date-bound — deep
   youth academy, online multiplayer, stadium editor). `Features.astro`
   splits `items` into the flagship (`items[0]`, with its own `highlights`

@@ -1,6 +1,8 @@
 ---
 import { env } from "cloudflare:workers";
 import About from "../components/About.astro";
+import Banner from "../components/Banner.astro";
+import BottomCta from "../components/BottomCta.astro";
 import FAQ from "../components/FAQ.astro";
 import Features from "../components/Features.astro";
 import Footer from "../components/Footer.astro";
@@ -29,11 +31,13 @@ const {
 	hero,
 	trailer,
 	about,
+	banner,
 	features,
 	gallery,
 	youtube: youtubeChannels,
 	faq,
 	pricing,
+	bottomCta,
 	socials,
 	footer,
 } = content;
@@ -58,10 +62,12 @@ const jsonLd = [
 	<Hero data={hero} {socials} {isAdmin} />
 	<Trailer data={trailer} {isAdmin} />
 	<About data={about} {isAdmin} />
-	<Gallery heading={gallery.heading} items={gallery.items} {isAdmin} />
+	<Banner data={banner} {isAdmin} />
 	<Features heading={features.heading} items={features.items} {isAdmin} />
+	<Gallery heading={gallery.heading} items={gallery.items} {isAdmin} />
 	<YouTubeLatest data={youtubeChannels} {videos} {isAdmin} />
-	<Pricing heading={pricing.heading} items={pricing.items} {isAdmin} />
+	<Pricing heading={pricing.heading} image={pricing.image} items={pricing.items} {isAdmin} />
 	<FAQ heading={faq.heading} items={faq.items} {isAdmin} />
+	<BottomCta data={bottomCta} {socials} {isAdmin} />
 	<Footer {socials} {footer} {isAdmin} />
 </Layout>

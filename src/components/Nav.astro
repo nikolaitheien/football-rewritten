@@ -11,7 +11,7 @@ const { cspNonce } = Astro.locals;
 <div data-nav-sentinel class="h-px w-full"></div>
 <header
 	data-site-nav
-	class="sticky top-0 z-50 border-b border-transparent bg-page/80 backdrop-blur transition-[border-color,box-shadow] duration-200"
+	class="sticky top-0 z-50 border-b border-transparent bg-transparent transition-[background-color,backdrop-filter,border-color,box-shadow] duration-200"
 >
 	<div class="mx-auto flex max-w-site items-center gap-6 px-6 py-4">
 		<a href="#hero" class="flex items-center gap-2">
@@ -35,10 +35,14 @@ const { cspNonce } = Astro.locals;
 	if (header && sentinel) {
 		const observer = new IntersectionObserver(
 			([entry]) => {
-				header.classList.toggle("border-gray-800", !entry.isIntersecting);
-				header.classList.toggle("border-transparent", entry.isIntersecting);
-				header.classList.toggle("shadow-lg", !entry.isIntersecting);
-				header.classList.toggle("shadow-black/30", !entry.isIntersecting);
+				const scrolled = !entry.isIntersecting;
+				header.classList.toggle("border-gray-800", scrolled);
+				header.classList.toggle("border-transparent", !scrolled);
+				header.classList.toggle("shadow-lg", scrolled);
+				header.classList.toggle("shadow-black/30", scrolled);
+				header.classList.toggle("bg-page/80", scrolled);
+				header.classList.toggle("backdrop-blur", scrolled);
+				header.classList.toggle("bg-transparent", !scrolled);
 			},
 			{ threshold: 0 },
 		);

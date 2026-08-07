@@ -327,7 +327,9 @@
                   {:else if collection.heading}
                     {@const section = (draft[key] as Record<string, unknown>) ?? {}}
                     <FieldsetFields
-                      fields={{ heading: collection.heading }}
+                      fields={collection.image
+                        ? { heading: collection.heading, image: collection.image }
+                        : { heading: collection.heading }}
                       value={section}
                       disabled={operation === "saving"}
                       onChange={(next) => updateCollection(key, next)}

@@ -2,11 +2,12 @@
 interface Props {
 	heading: string;
 	kicker?: string;
+	lede?: string;
 	center?: boolean;
 	class?: string;
 }
 
-const { heading, kicker, center = false, class: className = "mb-10" } = Astro.props;
+const { heading, kicker, lede, center = false, class: className = "mb-10" } = Astro.props;
 ---
 
 <div
@@ -17,6 +18,9 @@ const { heading, kicker, center = false, class: className = "mb-10" } = Astro.pr
 	]}
 	data-reveal
 >
-	{kicker && <p class="text-xs font-semibold uppercase tracking-widest text-brand-400">{kicker}</p>}
-	<h2 class="text-3xl sm:text-4xl">{heading}</h2>
+	{kicker && (
+		<p class="font-mono text-[11px] font-semibold tracking-eyebrow text-brand-400 uppercase">{kicker}</p>
+	)}
+	<h2>{heading}</h2>
+	{lede && <p class="text-base text-gray-400">{lede}</p>}
 </div>

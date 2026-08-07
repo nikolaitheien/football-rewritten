@@ -16,22 +16,22 @@ const { heading, items, isAdmin = false } = Astro.props;
 	items.length > 0 && (
 		<section
 			id="faq"
-			class="mx-auto max-w-site-prose px-6 py-20"
+			class="mx-auto max-w-site-prose px-6 py-24 sm:py-35"
 			{...isAdmin ? { "data-cms-collection": "faq" } : {}}
 		>
 			<SectionHeading kicker="FAQ" heading={heading || "Frequently Asked Questions"} center />
-			<div class="flex flex-col gap-3">
+			<div class="flex flex-col divide-y divide-gray-800 border-t border-b border-gray-800">
 				{items.map((item) => (
-					<details class="group bg-surface" data-reveal>
-						<summary class="flex cursor-pointer items-center justify-between gap-4 p-4 font-semibold">
-							{item.question}
+					<details class="group" data-reveal data-faq-item>
+						<summary class="flex cursor-pointer items-center justify-between gap-4 py-5">
+							<h3 class="text-xl">{item.question}</h3>
 							<Icon
 								name="tabler:chevron-down"
-								class="h-5 w-5 shrink-0 transition-transform group-open:rotate-180"
+								class="h-5 w-5 shrink-0 text-gray-500 transition-transform group-open:rotate-180"
 							/>
 						</summary>
-						<div class="answer-wrap">
-							<p class="min-h-0 px-4 pb-4 text-sm text-gray-400">{item.answer}</p>
+						<div data-faq-answer>
+							<p class="pb-5 text-sm text-gray-400">{item.answer}</p>
 						</div>
 					</details>
 				))}
@@ -50,22 +50,72 @@ const { heading, items, isAdmin = false } = Astro.props;
 	summary::-webkit-details-marker {
 		display: none;
 	}
-
-	/* Grid auto-height trick: animates to the answer's real height with no JS.
-	   visibility is delayed on close so the collapsed answer isn't focusable/readable. */
-	.answer-wrap {
-		display: grid;
-		grid-template-rows: 0fr;
-		visibility: hidden;
-		overflow: hidden;
-		transition:
-			grid-template-rows 0.2s ease,
-			visibility 0s linear 0.2s;
-	}
-
-	details[open] > .answer-wrap {
-		grid-template-rows: 1fr;
-		visibility: visible;
-		transition: grid-template-rows 0.2s ease;
-	}
 </style>
+
+<script is:inline nonce={Astro.locals.cspNonce}>
+	// Native <details> can't animate its own close (the browser hides the
+	// content the instant the `open` attribute is removed, before any CSS
+	// transition gets a frame to run) — only opening ever animated. Driving
+	// both directions through the Web Animations API on the element's own
+	// height, and only flipping `open` once the animation finishes closing,
+	// is the standard workaround.
+	function initFaqAccordions() {
+		for (const details of document.querySelectorAll("[data-faq-item]")) {
+			const summary = details.querySelector(":scope > summary");
+			const answer = details.querySelector("[data-faq-answer]");
+			if (!summary || !answer) continue;
+
+			let animation = null;
+
+			summary.addEventListener("click", (event) => {
+				event.preventDefault();
+				details.style.overflow = "hidden";
+				if (details.open) {
+					collapse();
+				} else {
+					expand();
+				}
+			});
+
+			function currentHeight() {
+				return details.getBoundingClientRect().height;
+			}
+
+			function runAnimation(endHeight, onFinish) {
+				animation?.cancel();
+				animation = details.animate(
+					{ height: [`${currentHeight()}px`, `${endHeight}px`] },
+					{ duration: 200, easing: "ease-out" },
+				);
+				animation.onfinish = () => {
+					animation = null;
+					details.style.height = "";
+					details.style.overflow = "";
+					onFinish();
+				};
+			}
+
+			function expand() {
+				details.style.height = `${currentHeight()}px`;
+				details.open = true;
+				requestAnimationFrame(() => {
+					const endHeight = summary.getBoundingClientRect().height + answer.getBoundingClientRect().height;
+					runAnimation(endHeight, () => {});
+				});
+			}
+
+			function collapse() {
+				const endHeight = summary.getBoundingClientRect().height;
+				runAnimation(endHeight, () => {
+					details.open = false;
+				});
+			}
+		}
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initFaqAccordions);
+	} else {
+		initFaqAccordions();
+	}
+</script>

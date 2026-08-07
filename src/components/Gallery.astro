@@ -19,43 +19,71 @@ items
 	.forEach((item, index) => {
 		imageIndexByItem.set(item, index);
 	});
+
+const [lead, ...rest] = items;
 ---
 
 {
 	items.length > 0 && (
 		<section
 			id="gallery"
-			class="mx-auto max-w-site px-6 py-20"
+			class="mx-auto max-w-site px-6 py-24 sm:py-35"
 			{...isAdmin ? { "data-cms-collection": "gallery" } : {}}
 		>
 			<SectionHeading kicker="Gallery" heading={heading || "Screenshots & Media"} />
-			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-				{items.map((item) =>
-					item.image ? (
-						<button
-							type="button"
-							class="group relative overflow-hidden"
-							data-gallery-trigger
-							data-index={imageIndexByItem.get(item)}
-							data-reveal
-						>
-							<MediaSlot
-								src={getPublicMediaUrl(item.image)}
-								alt={item.alt}
-								class="aspect-video w-full transition-transform duration-300 group-hover:scale-105"
-							/>
-							<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
-								<Icon name="tabler:zoom-in" class="h-8 w-8 text-white" />
-							</span>
-							{item.caption && <span class="sr-only">{item.caption}</span>}
-						</button>
-					) : (
-						<MediaSlot class="aspect-video w-full" data-reveal />
-					),
+			<div class="flex flex-col gap-4">
+				{lead.image ? (
+					<button
+						type="button"
+						class="group relative overflow-hidden rounded-lg"
+						data-gallery-trigger
+						data-index={imageIndexByItem.get(lead)}
+						data-reveal
+					>
+						<MediaSlot
+							src={getPublicMediaUrl(lead.image)}
+							alt={lead.alt}
+							class="aspect-21/9 w-full transition-transform duration-300 group-hover:scale-105"
+						/>
+						<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
+							<Icon name="tabler:zoom-in" class="h-10 w-10 text-white" />
+						</span>
+						{lead.caption && <span class="sr-only">{lead.caption}</span>}
+					</button>
+				) : (
+					<MediaSlot class="aspect-21/9 w-full rounded-lg" data-reveal />
+				)}
+
+				{rest.length > 0 && (
+					<div class="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
+						{rest.map((item) =>
+							item.image ? (
+								<button
+									type="button"
+									class="group relative overflow-hidden rounded-lg"
+									data-gallery-trigger
+									data-index={imageIndexByItem.get(item)}
+									data-reveal
+								>
+									<MediaSlot
+										src={getPublicMediaUrl(item.image)}
+										alt={item.alt}
+										class="aspect-video w-full transition-transform duration-300 group-hover:scale-105"
+									/>
+									<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
+										<Icon name="tabler:zoom-in" class="h-8 w-8 text-white" />
+									</span>
+									{item.caption && <span class="sr-only">{item.caption}</span>}
+								</button>
+							) : (
+								<MediaSlot class="aspect-video w-full rounded-lg" data-reveal />
+							),
+						)}
+					</div>
 				)}
 			</div>
 
-			<dialog id="gallery-lightbox" class="max-w-6xl w-[90vw] bg-zinc-900 p-0 backdrop:bg-black/80">
+			<dialog id="gallery-lightbox" class="max-w-6xl w-[90vw] overflow-hidden rounded-xl bg-zinc-900 p-0 backdrop:bg-black/80">
 				<div class="relative">
 					<button
 						type="button"

@@ -1,13 +1,6 @@
 ---
-/**
- * Curated: the `features` list is meant to hold exactly what's shown here
- * (5 items) — the flagship (items[0], with its own `highlights` field for
- * the bullet list) plus its supporting pillars (everything after it). No
- * hidden/unused entries — if it's in the CMS, it's on the page.
- */
 import type { CmsFeatureItem } from "../lib/site-content";
 import { getPublicMediaUrl } from "../modules/nikocms/media";
-import MediaSlot from "./MediaSlot.astro";
 import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
@@ -17,48 +10,130 @@ interface Props {
 }
 
 const { heading, items, isAdmin = false } = Astro.props;
-
-const [flagship, ...pillars] = items;
-const flagshipImageUrl = flagship?.image ? getPublicMediaUrl(flagship.image) : null;
+const itemCount = String(items.length).padStart(2, "0");
 ---
 
 {
-	flagship && (
+	items.length > 0 && (
 		<section
 			id="features"
-			class="mx-auto max-w-site px-6 py-20"
+			class="mx-auto max-w-site px-6 py-24 sm:py-35"
 			{...isAdmin ? { "data-cms-collection": "features" } : {}}
 		>
-			<SectionHeading kicker="Features" heading={heading || "What's In The Game"} />
+			<SectionHeading
+				kicker="Features"
+				heading={heading || "What's In The Game"}
+				lede="A deep management sim and a playable 3D match engine, in the same save."
+			/>
 
-			<div class="mb-4 grid gap-8 bg-surface p-8 md:grid-cols-2 md:items-center md:p-11" data-reveal>
-				<div>
-					<h3 class="text-2xl">{flagship.title}</h3>
-					{flagship.description && <p class="mt-3 text-gray-400">{flagship.description}</p>}
-					{flagship.highlights && flagship.highlights.length > 0 && (
-						<ul class="mt-5 flex flex-col gap-2.5">
-							{flagship.highlights.map((highlight) => (
-								<li class="flex items-start gap-2.5 text-sm">
-									<span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-brand-400" aria-hidden="true" />
-									{highlight}
-								</li>
-							))}
-						</ul>
-					)}
-				</div>
-				<MediaSlot src={flagshipImageUrl} class="aspect-4/3 w-full" />
-			</div>
-
-			{pillars.length > 0 && (
-				<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-					{pillars.map((item) => (
-						<div class="bg-surface p-6 transition-all hover:-translate-y-1" data-reveal>
-							<p class="font-semibold">{item.title}</p>
-							{item.description && <p class="mt-2 text-sm text-gray-400">{item.description}</p>}
-						</div>
+			<div class="mt-10 grid gap-8 md:grid-cols-[1fr_0.85fr] md:items-start">
+				<div class="flex flex-col" data-feature-rows>
+					{items.map((item, index) => (
+						<button
+							type="button"
+							class="group flex flex-col gap-2 border-b border-gray-800 py-6 text-left first:pt-0 last:border-b-0"
+							data-feature-trigger
+							data-index={index}
+							aria-current={index === 0 ? "true" : "false"}
+						>
+							<div class="flex items-baseline gap-3">
+								<span class="font-mono text-xs text-gray-600" aria-hidden="true">
+									{String(index + 1).padStart(2, "0")}
+								</span>
+								<h3
+									class:list={[
+										"text-xl transition-colors",
+										index === 0 ? "text-brand-400" : "text-white group-hover:text-brand-400",
+									]}
+									data-feature-title-trigger
+								>
+									{item.title}
+								</h3>
+							</div>
+							{item.description && <p class="pl-7 text-sm text-gray-400">{item.description}</p>}
+							{item.highlights && item.highlights.length > 0 && (
+								<ul class="flex flex-wrap gap-x-4 gap-y-1 pl-7 font-mono text-[11px] tracking-wide text-gray-500 uppercase">
+									{item.highlights.map((highlight) => (
+										<li>{highlight}</li>
+									))}
+								</ul>
+							)}
+						</button>
 					))}
 				</div>
-			)}
+
+				<div
+					class="relative aspect-4/5 overflow-hidden rounded-lg border border-white/10 bg-surface shadow-2xl shadow-black/40 md:sticky md:top-28"
+					data-reveal
+				>
+					{items.map((item, index) =>
+						item.image ? (
+							<img
+								src={getPublicMediaUrl(item.image)}
+								alt=""
+								class:list={[
+									"absolute inset-0 h-full w-full object-cover transition-opacity duration-300",
+									index === 0 ? "opacity-100" : "opacity-0",
+								]}
+								data-feature-image
+								data-index={index}
+							/>
+						) : null,
+					)}
+					<div class="absolute inset-0 bg-linear-to-t from-page via-page/10 to-transparent" />
+					<div class="absolute inset-x-6 bottom-6 flex flex-col gap-1">
+						<span class="font-mono text-[11px] tracking-eyebrow text-brand-400" data-feature-index>
+							01 / {itemCount}
+						</span>
+						<span class="text-lg text-shadow-lg" data-feature-active-title>
+							{items[0].title}
+						</span>
+					</div>
+				</div>
+			</div>
 		</section>
 	)
 }
+
+<script is:inline nonce={Astro.locals.cspNonce}>
+	function initFeatureSwitcher() {
+		const triggers = document.querySelectorAll("[data-feature-trigger]");
+		const images = document.querySelectorAll("[data-feature-image]");
+		const indexLabel = document.querySelector("[data-feature-index]");
+		const activeTitle = document.querySelector("[data-feature-active-title]");
+		if (triggers.length === 0) return;
+
+		const total = triggers.length;
+
+		function activate(index) {
+			for (const trigger of triggers) {
+				const isActive = Number(trigger.dataset.index) === index;
+				trigger.setAttribute("aria-current", isActive ? "true" : "false");
+				const title = trigger.querySelector("[data-feature-title-trigger]");
+				if (title) {
+					title.classList.toggle("text-brand-400", isActive);
+					title.classList.toggle("text-white", !isActive);
+				}
+			}
+			for (const image of images) {
+				image.classList.toggle("opacity-100", Number(image.dataset.index) === index);
+				image.classList.toggle("opacity-0", Number(image.dataset.index) !== index);
+			}
+			const activeTrigger = document.querySelector(`[data-feature-trigger][data-index="${index}"]`);
+			const title = activeTrigger?.querySelector("[data-feature-title-trigger]")?.textContent;
+			if (indexLabel) indexLabel.textContent = `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+			if (activeTitle && title) activeTitle.textContent = title;
+		}
+
+		for (const trigger of triggers) {
+			trigger.addEventListener("mouseenter", () => activate(Number(trigger.dataset.index)));
+			trigger.addEventListener("focus", () => activate(Number(trigger.dataset.index)));
+		}
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initFeatureSwitcher);
+	} else {
+		initFeatureSwitcher();
+	}
+</script>

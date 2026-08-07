@@ -25,14 +25,20 @@
   --color-accent-900: var(--color-amber-900);
   --color-accent-950: var(--color-amber-950);
 
-  --font-display: "Anton", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Oxanium", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-page: oklch(0.15 0.012 255);
   --color-surface: oklch(0.2 0.015 255);
   --color-pricing-band: oklch(0.2 0.03 289);
   --container-site: var(--container-6xl);
   --container-site-prose: var(--container-4xl);
+
+  /* Section headings ("What's In The Game") vs hero ("Football Rewritten") get distinct scales — hero reads as a title card. */
+  --text-hero: clamp(2.875rem, 7vw, 6.875rem);
+  --text-section: clamp(2.125rem, 4.2vw, 3.875rem);
+  --tracking-eyebrow: 0.34em;
 }
 
 @layer base {
@@ -40,11 +46,22 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: -0.01em;
+    letter-spacing: 0.02em;
     line-height: 1.05;
     font-synthesis: none;
+  }
+
+  h1 {
+    font-size: var(--text-hero);
+    letter-spacing: 0.01em;
+    line-height: 1.02;
+  }
+
+  h2 {
+    font-size: var(--text-section);
+    line-height: 1.06;
   }
 
   html {
@@ -77,5 +94,25 @@
     [data-reveal] {
       animation: none;
     }
+  }
+}
+
+/* Above-the-fold hero content: a plain load-time stagger (not [data-reveal]'s
+   scroll-linked one, which never triggers meaningfully for content already
+   in view on load). Delay is set per-element via inline style. */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise {
+    animation: none;
   }
 }

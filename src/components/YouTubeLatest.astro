@@ -25,64 +25,78 @@ function formatPublishedDate(publishedAt: string) {
 	data && (
 		<section
 			id="videos"
-			class="mx-auto max-w-site px-6 py-20"
+			class="mx-auto max-w-site px-6 py-24 sm:py-35"
 			{...isAdmin ? { "data-cms-collection": "youtube" } : {}}
 		>
 			<SectionHeading kicker="Videos" heading={data.heading || "Devlogs & Updates"} />
 			{data.description && <p class="mb-10 max-w-2xl text-gray-400">{data.description}</p>}
 			{videos.length > 0 && (
-				<div data-reveal>
-					<div data-reel class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
-						{videos.map((video) => (
-							<a
-								href={`https://www.youtube.com/watch?v=${video.id}`}
-								target="_blank"
-								rel="noreferrer"
-								class="group w-72 shrink-0 snap-start overflow-hidden bg-surface"
-							>
-								<MediaSlot
-									src={video.thumbnailUrl}
-									alt=""
-									class="aspect-video w-full transition-transform duration-300 group-hover:scale-105"
-								/>
-								<div class="p-3">
-									<p class="text-sm font-medium group-hover:text-brand-400">{video.title}</p>
-									{formatPublishedDate(video.publishedAt) && (
-										<p class="mt-1 text-xs text-gray-500">{formatPublishedDate(video.publishedAt)}</p>
-									)}
-								</div>
-							</a>
-						))}
+				<div class="flex flex-col gap-6">
+					<div data-reveal>
+						<div data-reel class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
+							{videos.map((video) => (
+								<a
+									href={`https://www.youtube.com/watch?v=${video.id}`}
+									target="_blank"
+									rel="noreferrer"
+									class="group w-72 shrink-0 snap-start"
+								>
+									<div class="relative overflow-hidden rounded-lg">
+										<MediaSlot
+											src={video.thumbnailUrl}
+											alt=""
+											class="aspect-video w-full transition-transform duration-300 group-hover:scale-105"
+										/>
+										<span class="absolute inset-0 flex items-center justify-center">
+											<span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/90 text-white shadow-lg transition-transform duration-200 group-hover:scale-110">
+												<Icon name="tabler:player-play-filled" class="h-4 w-4" />
+											</span>
+										</span>
+									</div>
+									<div class="pt-3">
+										<p class="text-sm font-medium group-hover:text-brand-400">{video.title}</p>
+										{formatPublishedDate(video.publishedAt) && (
+											<p class="mt-1 font-mono text-xs tracking-wide text-gray-500 uppercase">
+												{formatPublishedDate(video.publishedAt)}
+											</p>
+										)}
+									</div>
+								</a>
+							))}
+						</div>
 					</div>
-					<div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+
+					<div class="flex flex-wrap items-center justify-between gap-4">
 						{viewAllUrl ? (
 							<a
 								href={viewAllUrl}
 								target="_blank"
 								rel="noreferrer"
-								class="inline-block border border-gray-700 px-4 py-2 text-sm transition-colors hover:border-gray-500"
+								class="inline-block rounded-full border border-gray-700 px-4 py-2 text-sm transition-colors hover:border-gray-500"
 							>
 								{viewAllLabel}
 							</a>
 						) : <span />}
-						<div class="flex items-center gap-2">
-							<button
-								type="button"
-								data-reel-prev
-								class="border border-gray-700 p-2 transition-colors hover:border-gray-500"
-								aria-label="Scroll videos left"
-							>
-								<Icon name="tabler:chevron-left" class="h-4 w-4" />
-							</button>
-							<button
-								type="button"
-								data-reel-next
-								class="border border-gray-700 p-2 transition-colors hover:border-gray-500"
-								aria-label="Scroll videos right"
-							>
-								<Icon name="tabler:chevron-right" class="h-4 w-4" />
-							</button>
-						</div>
+						{videos.length > 1 && (
+							<div class="flex items-center gap-2">
+								<button
+									type="button"
+									data-reel-prev
+									class="rounded-full border border-gray-700 p-2 transition-colors hover:border-gray-500"
+									aria-label="Scroll videos left"
+								>
+									<Icon name="tabler:chevron-left" class="h-4 w-4" />
+								</button>
+								<button
+									type="button"
+									data-reel-next
+									class="rounded-full border border-gray-700 p-2 transition-colors hover:border-gray-500"
+									aria-label="Scroll videos right"
+								>
+									<Icon name="tabler:chevron-right" class="h-4 w-4" />
+								</button>
+							</div>
+						)}
 					</div>
 				</div>
 			)}

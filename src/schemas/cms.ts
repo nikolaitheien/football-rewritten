@@ -57,18 +57,11 @@ export const cmsSchema = defineSchema({
     },
   }),
 
-  gallery: defineCollection({
-    mode: "list",
-    itemLabelField: "caption",
-    heading: text({
-      label: "Section Heading",
-      maxLength: 120,
-      default: "Screenshots & Media",
-    }),
+  banner: defineCollection({
+    mode: "singleton",
     fields: {
-      image: image({ label: "Image" }),
-      alt: text({ label: "Alt Text", required: true, maxLength: 200 }),
-      caption: text({ label: "Caption", maxLength: 200 }),
+      heading: text({ label: "Heading", maxLength: 160 }),
+      image: image({ label: "Background Image" }),
     },
   }),
 
@@ -84,10 +77,25 @@ export const cmsSchema = defineSchema({
       title: text({ label: "Title", required: true, maxLength: 120 }),
       description: textarea({ label: "Description", maxLength: 1_000 }),
       highlights: repeater(text({ maxLength: 100 }), {
-        label: "Highlights (flagship card only)",
+        label: "Highlights",
         maxItems: 5,
       }),
-      image: image({ label: "Image (flagship card only)" }),
+      image: image({ label: "Image" }),
+    },
+  }),
+
+  gallery: defineCollection({
+    mode: "list",
+    itemLabelField: "caption",
+    heading: text({
+      label: "Section Heading",
+      maxLength: 120,
+      default: "Screenshots & Media",
+    }),
+    fields: {
+      image: image({ label: "Image" }),
+      alt: text({ label: "Alt Text", required: true, maxLength: 200 }),
+      caption: text({ label: "Caption", maxLength: 200 }),
     },
   }),
 
@@ -119,6 +127,7 @@ export const cmsSchema = defineSchema({
       maxLength: 120,
       default: "Support the Project",
     }),
+    image: image({ label: "Background Image" }),
     fields: {
       title: text({ label: "Title", required: true, maxLength: 120 }),
       price: text({ label: "Price", required: true, maxLength: 40 }),
@@ -149,6 +158,24 @@ export const cmsSchema = defineSchema({
     fields: {
       question: text({ label: "Question", required: true, maxLength: 200 }),
       answer: textarea({ label: "Answer", required: true, maxLength: 2_000 }),
+    },
+  }),
+
+  bottomCta: defineCollection({
+    mode: "singleton",
+    fields: {
+      heading: text({
+        label: "Heading",
+        maxLength: 120,
+        default: "Wishlist it now",
+      }),
+      text: textarea({
+        label: "Text",
+        maxLength: 300,
+        default:
+          "Wishlisting on Steam is the single most useful thing you can do for a solo developer.",
+      }),
+      image: image({ label: "Background Image" }),
     },
   }),
 

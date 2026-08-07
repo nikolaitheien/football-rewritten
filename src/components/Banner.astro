@@ -1,0 +1,27 @@
+---
+import type { CmsBanner } from "../lib/site-content";
+import { getPublicMediaUrl } from "../modules/nikocms/media";
+
+interface Props {
+	data?: CmsBanner | null;
+	isAdmin?: boolean;
+}
+
+const { data, isAdmin = false } = Astro.props;
+const imageUrl = data?.image ? getPublicMediaUrl(data.image) : null;
+---
+
+{
+	data?.heading && (
+		<section
+			class="relative flex min-h-80 items-center justify-center overflow-hidden bg-surface py-20"
+			{...isAdmin ? { "data-cms-collection": "banner" } : {}}
+		>
+			{imageUrl && <img src={imageUrl} alt="" class="absolute inset-0 h-full w-full object-cover" />}
+			<div class="absolute inset-0 bg-page/60" />
+			<h2 class="relative mx-auto max-w-3xl px-6 text-center text-shadow-lg" data-reveal>
+				{data.heading}
+			</h2>
+		</section>
+	)
+}

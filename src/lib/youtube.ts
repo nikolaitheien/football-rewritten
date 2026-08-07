@@ -84,7 +84,7 @@ function parseFeed(xml: string): YoutubeFeedVideo[] {
       id,
       title,
       publishedAt,
-      thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      thumbnailUrl: `https://i.ytimg.com/vi/${id}/sddefault.jpg`,
     });
   }
   return videos;
