@@ -1,16 +1,16 @@
 ---
 import { env } from "cloudflare:workers";
-import About from "../components/About.astro";
-import Banner from "../components/Banner.astro";
-import BottomCta from "../components/BottomCta.astro";
-import FAQ from "../components/FAQ.astro";
-import Features from "../components/Features.astro";
 import Footer from "../components/Footer.astro";
-import Gallery from "../components/Gallery.astro";
-import Hero from "../components/Hero.astro";
-import Pricing from "../components/Pricing.astro";
-import Trailer from "../components/Trailer.astro";
-import YouTubeLatest from "../components/YouTubeLatest.astro";
+import About from "../components/sections/About.astro";
+import Banner from "../components/sections/Banner.astro";
+import BottomCta from "../components/sections/BottomCta.astro";
+import Devlogs from "../components/sections/Devlogs.astro";
+import FAQ from "../components/sections/FAQ.astro";
+import Features from "../components/sections/Features.astro";
+import Gallery from "../components/sections/Gallery.astro";
+import Hero from "../components/sections/Hero.astro";
+import Pricing from "../components/sections/Pricing.astro";
+import Trailer from "../components/sections/Trailer.astro";
 import Layout from "../layouts/Layout.astro";
 import {
 	absoluteMediaUrl,
@@ -65,7 +65,7 @@ const jsonLd = [
 	<Banner data={banner} {isAdmin} />
 	<Features heading={features.heading} items={features.items} {isAdmin} />
 	<Gallery heading={gallery.heading} items={gallery.items} {isAdmin} />
-	<YouTubeLatest data={youtubeChannels} {videos} {isAdmin} />
+	<Devlogs data={youtubeChannels} {videos} {isAdmin} />
 	<Pricing heading={pricing.heading} image={pricing.image} items={pricing.items} {isAdmin} />
 	<FAQ heading={faq.heading} items={faq.items} {isAdmin} />
 	<BottomCta data={bottomCta} {socials} {isAdmin} />

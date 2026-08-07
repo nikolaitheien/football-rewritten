@@ -1,0 +1,95 @@
+---
+import type { CmsGalleryItem } from "../../lib/site-content";
+import { getPublicMediaUrl } from "../../modules/nikocms/media";
+import Icon from "../ui/Icon.astro";
+import Lightbox from "../ui/Lightbox.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+
+interface Props {
+	heading?: string;
+	items: CmsGalleryItem[];
+	isAdmin?: boolean;
+}
+
+const { heading, items, isAdmin = false } = Astro.props;
+
+const itemsWithImage = items.filter(
+	(item): item is CmsGalleryItem & { image: string } => Boolean(item.image),
+);
+const imageIndexByItem = new Map<CmsGalleryItem, number>();
+itemsWithImage.forEach((item, index) => {
+	imageIndexByItem.set(item, index);
+});
+
+const [lead, ...rest] = itemsWithImage;
+---
+
+{
+	itemsWithImage.length > 0 && (
+		<section
+			id="gallery"
+			class="mx-auto max-w-site px-6 py-24 sm:py-35"
+			{...isAdmin ? { "data-cms-collection": "gallery" } : {}}
+		>
+			<SectionHeading heading={heading || "Screenshots & Media"} />
+			<div class="flex flex-col gap-4">
+				<button
+					type="button"
+					class="group relative overflow-hidden rounded-lg"
+					data-gallery-trigger
+					data-index={imageIndexByItem.get(lead)}
+					data-reveal
+				>
+					<img
+						src={getPublicMediaUrl(lead.image)}
+						alt={lead.alt}
+						loading="lazy"
+						class="aspect-21/9 w-full object-cover transition-transform duration-300 group-hover:scale-105"
+					/>
+					<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
+						<Icon name="tabler:zoom-in" class="h-10 w-10 text-white" />
+					</span>
+					{lead.caption && (
+						<span
+							data-caption
+							class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-4 pt-10 pb-3 text-left text-sm text-gray-200"
+						>
+							{lead.caption}
+						</span>
+					)}
+				</button>
+
+				{rest.length > 0 && (
+					<div class="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
+						{rest.map((item) => (
+							<button
+								type="button"
+								class="group relative overflow-hidden rounded-lg"
+								data-gallery-trigger
+								data-index={imageIndexByItem.get(item)}
+								data-reveal
+							>
+								<img
+									src={getPublicMediaUrl(item.image)}
+									alt={item.alt}
+									loading="lazy"
+									class="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
+								/>
+								<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
+									<Icon name="tabler:zoom-in" class="h-8 w-8 text-white" />
+								</span>
+								{item.caption && (
+									<span data-caption class="sr-only">
+										{item.caption}
+									</span>
+								)}
+							</button>
+						))}
+					</div>
+				)}
+			</div>
+
+			<Lightbox />
+		</section>
+	)
+}

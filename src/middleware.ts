@@ -9,7 +9,7 @@ function generateNonce() {
 // Astro inlines a component's <script> directly into the HTML (no `src=`,
 // just the compiled JS as element content) whenever the bundled script is
 // small and self-contained — true for every hoisted script in this project
-// except the admin bundle (Nav, Trailer, Gallery, YouTubeLatest, FAQ,
+// except the admin bundle (Nav, Trailer, Gallery, Devlogs, FAQ,
 // media-fallback all qualify). A bare `script-src 'self'` only covers
 // same-origin *requests*, so it silently drops every one of those inline
 // scripts — 'self' says nothing about inline content. Rather than

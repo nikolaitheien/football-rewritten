@@ -61,7 +61,7 @@ const { cspNonce } = Astro.locals;
 </style>
 
 <script is:inline nonce={cspNonce}>
-	function initGalleryLightbox() {
+	function initLightbox() {
 		const dialog = document.querySelector("#gallery-lightbox");
 		const triggers = document.querySelectorAll("[data-gallery-trigger]");
 		if (!dialog || triggers.length === 0) return;
@@ -145,8 +145,8 @@ const { cspNonce } = Astro.locals;
 	}
 
 	if (document.readyState === "loading") {
-		document.addEventListener("DOMContentLoaded", initGalleryLightbox);
+		document.addEventListener("DOMContentLoaded", initLightbox);
 	} else {
-		initGalleryLightbox();
+		initLightbox();
 	}
 </script>

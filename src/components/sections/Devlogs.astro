@@ -1,9 +1,8 @@
 ---
-import type { CmsYoutubeChannels } from "../lib/site-content";
-import type { YoutubeFeedVideo } from "../lib/youtube";
-import Icon from "./Icon.astro";
-import MediaSlot from "./MediaSlot.astro";
-import SectionHeading from "./SectionHeading.astro";
+import type { CmsYoutubeChannels } from "../../lib/site-content";
+import type { YoutubeFeedVideo } from "../../lib/youtube";
+import Icon from "../ui/Icon.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
 
 interface Props {
 	data?: CmsYoutubeChannels | null;
@@ -24,7 +23,7 @@ function formatPublishedDate(publishedAt: string) {
 {
 	data && (
 		<section
-			id="videos"
+			id="devlogs"
 			class="mx-auto max-w-site px-6 py-24 sm:py-35"
 			{...isAdmin ? { "data-cms-collection": "youtube" } : {}}
 		>
@@ -41,10 +40,11 @@ function formatPublishedDate(publishedAt: string) {
 									class="group w-72 shrink-0 snap-start"
 								>
 									<div class="relative overflow-hidden rounded-lg">
-										<MediaSlot
+										<img
 											src={video.thumbnailUrl}
 											alt=""
-											class="aspect-video w-full transition-transform duration-300 group-hover:scale-105"
+											loading="lazy"
+											class="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
 										/>
 										<span class="absolute inset-0 flex items-center justify-center">
 											<span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/90 text-white shadow-lg transition-transform duration-200 group-hover:scale-110">
