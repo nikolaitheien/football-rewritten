@@ -1,0 +1,152 @@
+---
+/**
+ * Fullscreen image viewer for the gallery grid. Reads its image list from
+ * whichever `[data-gallery-trigger]` elements are already on the page
+ * (populated by Gallery.astro) instead of taking props, so it stays
+ * decoupled from how the trigger grid itself is built — drop it in once
+ * per page and it wires itself up.
+ */
+import Icon from "./Icon.astro";
+
+// See Nav.astro for why this needs to be read here rather than referencing
+// `Astro.locals.cspNonce` directly in the script tag below: Astro only
+// emits the `Astro` binding when frontmatter itself references `Astro`.
+const { cspNonce } = Astro.locals;
+---
+
+<dialog id="gallery-lightbox" class="max-w-6xl w-[90vw] bg-transparent p-0 backdrop:bg-black/90 backdrop:backdrop-blur-md">
+	<div class="relative">
+		<button
+			type="button"
+			data-gallery-close
+			class="absolute right-3 top-3 z-10 rounded-full border border-white/10 bg-black/40 p-2 text-white backdrop-blur-md transition-colors hover:bg-black/60"
+			aria-label="Close"
+		>
+			<Icon name="tabler:x" class="h-5 w-5" />
+		</button>
+		<button
+			type="button"
+			data-gallery-prev
+			class="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/10 bg-black/40 p-2 text-white backdrop-blur-md transition-colors hover:bg-black/60"
+			aria-label="Previous image"
+		>
+			<Icon name="tabler:chevron-left" class="h-5 w-5" />
+		</button>
+		<button
+			type="button"
+			data-gallery-next
+			class="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/10 bg-black/40 p-2 text-white backdrop-blur-md transition-colors hover:bg-black/60"
+			aria-label="Next image"
+		>
+			<Icon name="tabler:chevron-right" class="h-5 w-5" />
+		</button>
+		<img
+			data-gallery-image
+			src=""
+			alt=""
+			class="max-h-[85vh] w-full rounded-xl object-contain shadow-2xl shadow-black/60 ring-1 ring-white/10"
+		/>
+		<p
+			data-gallery-caption
+			class="mx-auto mt-3 w-fit max-w-[90%] rounded-full border border-white/10 bg-white/10 px-4 py-1.5 text-center text-sm text-gray-100 backdrop-blur-md empty:hidden"
+		/>
+	</div>
+	<div data-gallery-thumbs class="mt-4 flex justify-center gap-2 overflow-x-auto px-1 pb-1"></div>
+</dialog>
+
+<style>
+	#gallery-lightbox {
+		margin: auto;
+	}
+</style>
+
+<script is:inline nonce={cspNonce}>
+	function initGalleryLightbox() {
+		const dialog = document.querySelector("#gallery-lightbox");
+		const triggers = document.querySelectorAll("[data-gallery-trigger]");
+		if (!dialog || triggers.length === 0) return;
+
+		const images = Array.from(triggers).map((trigger) => {
+			const img = trigger.querySelector("img");
+			return {
+				src: img?.getAttribute("src") ?? "",
+				alt: img?.getAttribute("alt") ?? "",
+				caption: trigger.querySelector("[data-caption]")?.textContent ?? "",
+			};
+		});
+
+		const imageEl = dialog.querySelector("[data-gallery-image]");
+		const captionEl = dialog.querySelector("[data-gallery-caption]");
+		const thumbsEl = dialog.querySelector("[data-gallery-thumbs]");
+		let currentIndex = 0;
+
+		const thumbButtonClass =
+			"h-14 w-20 shrink-0 overflow-hidden rounded-md ring-2 ring-transparent opacity-50 transition-all duration-150 hover:opacity-100";
+
+		const thumbButtons =
+			thumbsEl && images.length > 1
+				? images.map((image, index) => {
+						const button = document.createElement("button");
+						button.type = "button";
+						button.className = thumbButtonClass;
+						button.setAttribute("aria-label", `Go to image ${index + 1}`);
+						button.addEventListener("click", () => show(index));
+
+						const thumbImg = document.createElement("img");
+						thumbImg.src = image.src;
+						thumbImg.alt = "";
+						thumbImg.loading = "lazy";
+						thumbImg.className = "h-full w-full object-cover";
+						button.append(thumbImg);
+
+						thumbsEl.append(button);
+						return button;
+					})
+				: [];
+
+		function show(index) {
+			currentIndex = (index + images.length) % images.length;
+			const image = images[currentIndex];
+			if (imageEl) {
+				imageEl.src = image.src;
+				imageEl.alt = image.alt;
+			}
+			if (captionEl) captionEl.textContent = image.caption;
+			thumbButtons.forEach((button, index) => {
+				const active = index === currentIndex;
+				button.classList.toggle("ring-white", active);
+				button.classList.toggle("ring-transparent", !active);
+				button.classList.toggle("opacity-100", active);
+				button.classList.toggle("opacity-50", !active);
+				button.setAttribute("aria-current", String(active));
+				if (active) button.scrollIntoView({ block: "nearest", inline: "center" });
+			});
+		}
+
+		for (const trigger of triggers) {
+			trigger.addEventListener("click", () => {
+				show(Number(trigger.dataset.index));
+				dialog.showModal();
+			});
+		}
+
+		dialog.querySelector("[data-gallery-close]")?.addEventListener("click", () => dialog.close());
+		dialog.querySelector("[data-gallery-prev]")?.addEventListener("click", () => show(currentIndex - 1));
+		dialog.querySelector("[data-gallery-next]")?.addEventListener("click", () => show(currentIndex + 1));
+
+		dialog.addEventListener("click", (event) => {
+			if (event.target === dialog) dialog.close();
+		});
+
+		dialog.addEventListener("keydown", (event) => {
+			if (event.key === "ArrowLeft") show(currentIndex - 1);
+			if (event.key === "ArrowRight") show(currentIndex + 1);
+		});
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initGalleryLightbox);
+	} else {
+		initGalleryLightbox();
+	}
+</script>

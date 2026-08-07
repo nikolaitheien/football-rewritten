@@ -1,6 +1,7 @@
 ---
 import type { CmsGalleryItem } from "../lib/site-content";
 import { getPublicMediaUrl } from "../modules/nikocms/media";
+import GalleryLightbox from "./GalleryLightbox.astro";
 import Icon from "./Icon.astro";
 import MediaSlot from "./MediaSlot.astro";
 import SectionHeading from "./SectionHeading.astro";
@@ -49,7 +50,10 @@ const [lead, ...rest] = items;
 							<Icon name="tabler:zoom-in" class="h-10 w-10 text-white" />
 						</span>
 						{lead.caption && (
-							<span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pt-10 pb-3 text-left text-sm text-gray-200">
+							<span
+								data-caption
+								class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-4 pt-10 pb-3 text-left text-sm text-gray-200"
+							>
 								{lead.caption}
 							</span>
 						)}
@@ -77,7 +81,11 @@ const [lead, ...rest] = items;
 									<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
 										<Icon name="tabler:zoom-in" class="h-8 w-8 text-white" />
 									</span>
-									{item.caption && <span class="sr-only">{item.caption}</span>}
+									{item.caption && (
+										<span data-caption class="sr-only">
+											{item.caption}
+										</span>
+									)}
 								</button>
 							) : (
 								<MediaSlot class="aspect-video w-full rounded-lg" data-reveal />
@@ -87,104 +95,7 @@ const [lead, ...rest] = items;
 				)}
 			</div>
 
-			<dialog id="gallery-lightbox" class="max-w-6xl w-[90vw] overflow-hidden rounded-xl bg-zinc-900 p-0 backdrop:bg-black/80">
-				<div class="relative">
-					<button
-						type="button"
-						data-gallery-close
-						class="absolute right-3 top-3 rounded-full bg-black/60 p-2 text-white transition-colors hover:bg-black/80"
-						aria-label="Close"
-					>
-						<Icon name="tabler:x" class="h-5 w-5" />
-					</button>
-					<button
-						type="button"
-						data-gallery-prev
-						class="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2 text-white transition-colors hover:bg-black/80"
-						aria-label="Previous image"
-					>
-						<Icon name="tabler:chevron-left" class="h-5 w-5" />
-					</button>
-					<button
-						type="button"
-						data-gallery-next
-						class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2 text-white transition-colors hover:bg-black/80"
-						aria-label="Next image"
-					>
-						<Icon name="tabler:chevron-right" class="h-5 w-5" />
-					</button>
-					<img
-						data-gallery-image
-						src=""
-						alt=""
-						class="max-h-[85vh] w-full object-contain"
-					/>
-					<p data-gallery-caption class="p-4 text-sm text-gray-400" />
-				</div>
-			</dialog>
+			<GalleryLightbox />
 		</section>
 	)
 }
-
-<style>
-	#gallery-lightbox {
-		margin: auto;
-	}
-</style>
-
-<script is:inline nonce={Astro.locals.cspNonce}>
-	function initGalleryLightbox() {
-		const dialog = document.querySelector("#gallery-lightbox");
-		const triggers = document.querySelectorAll("[data-gallery-trigger]");
-		if (!dialog || triggers.length === 0) return;
-
-		const images = Array.from(triggers).map((trigger) => {
-			const img = trigger.querySelector("img");
-			return {
-				src: img?.getAttribute("src") ?? "",
-				alt: img?.getAttribute("alt") ?? "",
-				caption: trigger.querySelector(".sr-only")?.textContent ?? "",
-			};
-		});
-
-		const imageEl = dialog.querySelector("[data-gallery-image]");
-		const captionEl = dialog.querySelector("[data-gallery-caption]");
-		let currentIndex = 0;
-
-		function show(index) {
-			currentIndex = (index + images.length) % images.length;
-			const image = images[currentIndex];
-			if (imageEl) {
-				imageEl.src = image.src;
-				imageEl.alt = image.alt;
-			}
-			if (captionEl) captionEl.textContent = image.caption;
-		}
-
-		for (const trigger of triggers) {
-			trigger.addEventListener("click", () => {
-				show(Number(trigger.dataset.index));
-				dialog.showModal();
-			});
-		}
-
-		dialog.querySelector("[data-gallery-close]")?.addEventListener("click", () => dialog.close());
-		dialog.querySelector("[data-gallery-prev]")?.addEventListener("click", () => show(currentIndex - 1));
-		dialog.querySelector("[data-gallery-next]")?.addEventListener("click", () => show(currentIndex + 1));
-
-		dialog.addEventListener("click", (event) => {
-			if (event.target === dialog) dialog.close();
-		});
-
-		dialog.addEventListener("keydown", (event) => {
-			if (event.key === "ArrowLeft") show(currentIndex - 1);
-			if (event.key === "ArrowRight") show(currentIndex + 1);
-		});
-	}
-
-	if (document.readyState === "loading") {
-		document.addEventListener("DOMContentLoaded", initGalleryLightbox);
-	} else {
-		initGalleryLightbox();
-	}
-</script>
