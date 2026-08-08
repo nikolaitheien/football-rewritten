@@ -21,7 +21,7 @@ const posterUrl = data?.posterImage ? getPublicMediaUrl(data.posterImage) : unde
 			{...isAdmin ? { "data-cms-collection": "trailer" } : {}}
 		>
 			<div
-				class="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-surface shadow-2xl shadow-black/40"
+				class="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-surface"
 				data-reveal
 			>
 				<video
@@ -30,6 +30,7 @@ const posterUrl = data?.posterImage ? getPublicMediaUrl(data.posterImage) : unde
 					muted
 					loop
 					playsinline
+					controls
 					preload="metadata"
 					poster={posterUrl}
 				>
@@ -51,6 +52,16 @@ const posterUrl = data?.posterImage ? getPublicMediaUrl(data.posterImage) : unde
 						Pre-alpha footage
 					</span>
 				</button>
+				<noscript>
+					{
+						/* Without JS the overlay button above can't be wired up, so it
+						would just sit on top of the video's native controls and block
+						them. Hide it and fall back to the browser's own play/mute/unmute
+						UI. Raw CSS text via set:html, since a literal `{}` block here
+						would otherwise be parsed as an Astro expression. */
+					}
+					<style set:html="[data-trailer-trigger]{display:none}" />
+				</noscript>
 			</div>
 		</section>
 	)
@@ -62,6 +73,10 @@ const posterUrl = data?.posterImage ? getPublicMediaUrl(data.posterImage) : unde
 		const trigger = document.querySelector("[data-trailer-trigger]");
 		const caption = document.querySelector("[data-trailer-caption]");
 		if (!video || !trigger) return;
+
+		// The `controls` attribute is there for the no-JS fallback; once JS is
+		// running, the custom overlay button takes over instead.
+		video.controls = false;
 
 		video.addEventListener("loadedmetadata", () => {
 			if (!Number.isFinite(video.duration) || !caption) return;

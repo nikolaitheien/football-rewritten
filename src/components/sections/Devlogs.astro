@@ -30,8 +30,19 @@ function formatPublishedDate(publishedAt: string) {
 			<SectionHeading heading={data.heading || "Devlogs & Updates"} />
 			{videos.length > 0 && (
 				<div class="flex flex-col gap-6">
-					<div data-reveal>
-						<ul data-reel class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
+					<div class="flex items-center gap-3" data-reveal>
+						{videos.length > 1 && (
+							<button
+								type="button"
+								data-reel-prev
+								class="shrink-0 rounded-full border border-gray-700 p-2 transition-colors hover:border-gray-500"
+								aria-label="Scroll videos left"
+							>
+								<Icon name="tabler:chevron-left" class="h-4 w-4" />
+							</button>
+						)}
+
+						<ul data-reel class="flex min-w-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
 							{videos.map((video) => (
 								<li class="w-72 shrink-0 snap-start">
 									<a
@@ -68,10 +79,21 @@ function formatPublishedDate(publishedAt: string) {
 								</li>
 							))}
 						</ul>
+
+						{videos.length > 1 && (
+							<button
+								type="button"
+								data-reel-next
+								class="shrink-0 rounded-full border border-gray-700 p-2 transition-colors hover:border-gray-500"
+								aria-label="Scroll videos right"
+							>
+								<Icon name="tabler:chevron-right" class="h-4 w-4" />
+							</button>
+						)}
 					</div>
 
-					<div class="flex flex-wrap items-center justify-between gap-4">
-						{viewAllUrl ? (
+					{viewAllUrl && (
+						<div class="flex justify-end">
 							<a
 								href={viewAllUrl}
 								target="_blank"
@@ -80,28 +102,8 @@ function formatPublishedDate(publishedAt: string) {
 							>
 								{viewAllLabel}
 							</a>
-						) : <span />}
-						{videos.length > 1 && (
-							<div class="flex items-center gap-2">
-								<button
-									type="button"
-									data-reel-prev
-									class="rounded-full border border-gray-700 p-2 transition-colors hover:border-gray-500"
-									aria-label="Scroll videos left"
-								>
-									<Icon name="tabler:chevron-left" class="h-4 w-4" />
-								</button>
-								<button
-									type="button"
-									data-reel-next
-									class="rounded-full border border-gray-700 p-2 transition-colors hover:border-gray-500"
-									aria-label="Scroll videos right"
-								>
-									<Icon name="tabler:chevron-right" class="h-4 w-4" />
-								</button>
-							</div>
-						)}
-					</div>
+						</div>
+					)}
 				</div>
 			)}
 		</section>
@@ -109,28 +111,6 @@ function formatPublishedDate(publishedAt: string) {
 }
 
 <style>
-	/* Fades whichever edge has more to scroll to. Each side's fade width
-	   shrinks smoothly as the reel nears that edge (see updateEdgeMask
-	   below), so it eases away instead of snapping off. */
-	[data-reel] {
-		--reel-fade-left: 0px;
-		--reel-fade-right: 0px;
-		mask-image: linear-gradient(
-			to right,
-			transparent 0%,
-			black var(--reel-fade-left),
-			black calc(100% - var(--reel-fade-right)),
-			transparent 100%
-		);
-		-webkit-mask-image: linear-gradient(
-			to right,
-			transparent 0%,
-			black var(--reel-fade-left),
-			black calc(100% - var(--reel-fade-right)),
-			transparent 100%
-		);
-	}
-
 	/* Tight contact shadow + soft ambient falloff, instead of Tailwind's
 	   fixed-pixel shadow-lg, which reads as a hard synthetic ring at this
 	   button's small size. */
@@ -171,15 +151,6 @@ function formatPublishedDate(publishedAt: string) {
 		const nextButton = document.querySelector("[data-reel-next]");
 		if (!reel) return;
 
-		function updateEdgeMask() {
-			const maxFadeWidth = reel.clientWidth * 0.1;
-			const remaining = reel.scrollWidth - reel.clientWidth - reel.scrollLeft;
-			const fadeLeft = Math.max(0, Math.min(maxFadeWidth, reel.scrollLeft));
-			const fadeRight = Math.max(0, Math.min(maxFadeWidth, remaining));
-			reel.style.setProperty("--reel-fade-left", `${fadeLeft}px`);
-			reel.style.setProperty("--reel-fade-right", `${fadeRight}px`);
-		}
-
 		function scroll(direction) {
 			const card = reel.querySelector(":scope > *");
 			const distance = (card?.offsetWidth ?? 288) + 16;
@@ -188,9 +159,6 @@ function formatPublishedDate(publishedAt: string) {
 
 		prevButton?.addEventListener("click", () => scroll(-1));
 		nextButton?.addEventListener("click", () => scroll(1));
-		reel.addEventListener("scroll", updateEdgeMask);
-		window.addEventListener("resize", updateEdgeMask);
-		updateEdgeMask();
 	}
 
 	if (document.readyState === "loading") {

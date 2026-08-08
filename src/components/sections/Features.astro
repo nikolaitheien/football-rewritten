@@ -11,6 +11,19 @@ interface Props {
 
 const { heading, items, isAdmin = false } = Astro.props;
 const itemCount = String(items.length).padStart(2, "0");
+
+// The image/caption pairing lives in a different column than the radio that
+// drives it, so `:has()` needs to key off each radio's id — a per-item
+// selector Tailwind's class scanner can't resolve from a template literal.
+// Generated as plain CSS instead. Because the radio group already has a
+// default `checked` item, this pairing is correct before any script runs.
+const featureStyles = items
+	.map((_, index) =>
+		index === 0
+			? `.feature-grid:has(#feature-radio-0:not(:checked)) [data-feature-image="0"]{opacity:0}.feature-grid:has(#feature-radio-0:not(:checked)) [data-feature-caption="0"]{display:none}`
+			: `.feature-grid:has(#feature-radio-${index}:checked) [data-feature-image="${index}"]{opacity:1}.feature-grid:has(#feature-radio-${index}:checked) [data-feature-caption="${index}"]{display:flex}`,
+	)
+	.join("");
 ---
 
 {
@@ -22,28 +35,25 @@ const itemCount = String(items.length).padStart(2, "0");
 		>
 			<SectionHeading heading={heading || "What's In The Game"} />
 
-			<div class="mt-10 grid gap-8 md:grid-cols-[1fr_0.85fr] md:items-start">
+			<style is:global set:html={featureStyles} />
+
+			<div class="feature-grid mt-10 grid gap-8 md:grid-cols-[1fr_0.85fr] md:items-start">
 				<ul class="flex flex-col" data-feature-rows>
 					{items.map((item, index) => (
 						<li class="border-b border-gray-800 first:pt-0 last:border-b-0">
-							<button
-								type="button"
-								class="group flex w-full flex-col gap-2 py-6 text-left"
-								data-feature-trigger
-								data-index={index}
-								aria-current={index === 0 ? "true" : "false"}
-							>
+							<label class="group flex w-full cursor-pointer flex-col gap-2 py-6 text-left" data-feature-trigger>
+								<input
+									type="radio"
+									name="feature"
+									id={`feature-radio-${index}`}
+									class="sr-only"
+									checked={index === 0}
+								/>
 								<div class="flex items-baseline gap-3">
 									<span class="font-mono text-xs text-gray-600" aria-hidden="true">
 										{String(index + 1).padStart(2, "0")}
 									</span>
-									<h3
-										class:list={[
-											"text-xl transition-colors",
-											index === 0 ? "text-brand-400" : "text-white group-hover:text-brand-400",
-										]}
-										data-feature-title-trigger
-									>
+									<h3 class="text-xl text-white transition-colors group-hover:text-brand-400 group-has-checked:text-brand-400">
 										{item.title}
 									</h3>
 								</div>
@@ -55,7 +65,7 @@ const itemCount = String(items.length).padStart(2, "0");
 										))}
 									</ul>
 								)}
-							</button>
+							</label>
 						</li>
 					))}
 				</ul>
@@ -74,19 +84,20 @@ const itemCount = String(items.length).padStart(2, "0");
 									"absolute inset-0 h-full w-full object-cover transition-opacity duration-300",
 									index === 0 ? "opacity-100" : "opacity-0",
 								]}
-								data-feature-image
-								data-index={index}
+								data-feature-image={index}
 							/>
 						) : null,
 					)}
 					<div class="absolute inset-0 bg-linear-to-t from-page via-page/10 to-transparent" />
-					<div class="absolute inset-x-6 bottom-6 flex flex-col gap-1">
-						<span class="font-mono text-[11px] tracking-eyebrow text-brand-400" data-feature-index>
-							01 / {itemCount}
-						</span>
-						<span class="text-lg text-shadow-lg" data-feature-active-title>
-							{items[0].title}
-						</span>
+					<div class="absolute inset-x-6 bottom-6">
+						{items.map((item, index) => (
+							<div class:list={["flex-col gap-1", index === 0 ? "flex" : "hidden"]} data-feature-caption={index}>
+								<span class="font-mono text-[11px] tracking-eyebrow text-brand-400">
+									{String(index + 1).padStart(2, "0")} / {itemCount}
+								</span>
+								<span class="text-lg text-shadow-lg">{item.title}</span>
+							</div>
+						))}
 					</div>
 				</div>
 			</div>
@@ -95,38 +106,19 @@ const itemCount = String(items.length).padStart(2, "0");
 }
 
 <script is:inline nonce={Astro.locals.cspNonce}>
+	// The CSS radio group already drives the switch (see the generated
+	// styles above), including default-checked state and native keyboard
+	// nav. This just keeps hover/focus previewing images the way it did
+	// before, without needing to click.
 	function initFeatureSwitcher() {
 		const triggers = document.querySelectorAll("[data-feature-trigger]");
-		const images = document.querySelectorAll("[data-feature-image]");
-		const indexLabel = document.querySelector("[data-feature-index]");
-		const activeTitle = document.querySelector("[data-feature-active-title]");
-		if (triggers.length === 0) return;
-
-		const total = triggers.length;
-
-		function activate(index) {
-			for (const trigger of triggers) {
-				const isActive = Number(trigger.dataset.index) === index;
-				trigger.setAttribute("aria-current", isActive ? "true" : "false");
-				const title = trigger.querySelector("[data-feature-title-trigger]");
-				if (title) {
-					title.classList.toggle("text-brand-400", isActive);
-					title.classList.toggle("text-white", !isActive);
-				}
-			}
-			for (const image of images) {
-				image.classList.toggle("opacity-100", Number(image.dataset.index) === index);
-				image.classList.toggle("opacity-0", Number(image.dataset.index) !== index);
-			}
-			const activeTrigger = document.querySelector(`[data-feature-trigger][data-index="${index}"]`);
-			const title = activeTrigger?.querySelector("[data-feature-title-trigger]")?.textContent;
-			if (indexLabel) indexLabel.textContent = `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
-			if (activeTitle && title) activeTitle.textContent = title;
-		}
 
 		for (const trigger of triggers) {
-			trigger.addEventListener("mouseenter", () => activate(Number(trigger.dataset.index)));
-			trigger.addEventListener("focus", () => activate(Number(trigger.dataset.index)));
+			const radio = trigger.querySelector('input[type="radio"]');
+			if (!radio) continue;
+			trigger.addEventListener("mouseenter", () => {
+				if (!radio.checked) radio.checked = true;
+			});
 		}
 	}
 

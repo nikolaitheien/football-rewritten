@@ -128,7 +128,11 @@ const { cspNonce } = Astro.locals;
 		}
 
 		for (const trigger of triggers) {
-			trigger.addEventListener("click", () => {
+			// The trigger is a real link to the full-size image so it still works
+			// without JS; once JS is running, hijack the click to open the modal
+			// instead of navigating.
+			trigger.addEventListener("click", (event) => {
+				event.preventDefault();
 				show(Number(trigger.dataset.index));
 				dialog.showModal();
 			});

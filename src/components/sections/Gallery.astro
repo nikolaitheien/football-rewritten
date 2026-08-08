@@ -34,8 +34,8 @@ const [lead, ...rest] = itemsWithImage;
 			<SectionHeading heading={heading || "Screenshots & Media"} />
 			<div class="flex flex-col gap-4">
 				<figure class="group relative m-0 overflow-hidden rounded-lg">
-					<button
-						type="button"
+					<a
+						href={getPublicMediaUrl(lead.image)}
 						class="relative block w-full"
 						data-gallery-trigger
 						data-index={imageIndexByItem.get(lead)}
@@ -50,7 +50,7 @@ const [lead, ...rest] = itemsWithImage;
 						<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
 							<Icon name="tabler:zoom-in" class="h-10 w-10 text-white" />
 						</span>
-					</button>
+					</a>
 					{lead.caption && (
 						<figcaption
 							data-caption
@@ -66,8 +66,8 @@ const [lead, ...rest] = itemsWithImage;
 						{rest.map((item) => (
 							<li>
 								<figure class="group relative m-0 overflow-hidden rounded-lg">
-									<button
-										type="button"
+									<a
+										href={getPublicMediaUrl(item.image)}
 										class="relative block w-full"
 										data-gallery-trigger
 										data-index={imageIndexByItem.get(item)}
@@ -82,7 +82,7 @@ const [lead, ...rest] = itemsWithImage;
 										<span class="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-200 group-hover:bg-black/40 group-hover:opacity-100">
 											<Icon name="tabler:zoom-in" class="h-8 w-8 text-white" />
 										</span>
-									</button>
+									</a>
 									{item.caption && (
 										<figcaption data-caption class="sr-only">
 											{item.caption}
