@@ -135,7 +135,9 @@ export async function serveMediaObject(
   const rangeHeader = request.headers.get("Range");
   const cache = rangeHeader ? undefined : await caches.open("media");
   const cached = await cache?.match(request);
-  if (cached) return cached;
+  // A cached match's headers are immutable, but middleware.ts sets security
+  // headers on every response — re-wrap so downstream mutation doesn't throw.
+  if (cached) return new Response(cached.body, cached);
 
   const object = await bucket.get(key, {
     range: rangeHeader ? parseRangeHeader(rangeHeader) : undefined,
