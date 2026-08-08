@@ -23,9 +23,6 @@ const UPLOAD_EXTENSIONS_BY_KIND: Record<
   },
 };
 
-/** Content types the browser-side compressor (and thus the backfill) knows how to re-encode. */
-const COMPRESSIBLE_CONTENT_TYPES = new Set(["image/jpeg", "image/png"]);
-
 export interface StoredMedia {
   key: string;
   contentType: string;
@@ -46,9 +43,7 @@ export class MediaUploadError extends Error {
  * Uploads a file to R2 under `<kind>/<uuid>.<ext>`, validating size and MIME
  * type by kind. Images are expected to already be resized/compressed
  * client-side (see editor/lib/compressImage.ts) before they reach here —
- * this endpoint just stores whatever bytes it's given, tagged `optimized`
- * so the backfill listing (for images uploaded before that existed) skips
- * them.
+ * this endpoint just stores whatever bytes it's given.
  */
 export async function storeMediaObject(
   bucket: R2Bucket,
@@ -88,7 +83,6 @@ export async function storeMediaObject(
         contentType: file.type,
         cacheControl: "public, max-age=31536000, immutable",
       },
-      customMetadata: { optimized: "1" },
     });
 
     return { key, contentType: file.type, size: object.size };
@@ -96,87 +90,6 @@ export async function storeMediaObject(
     console.error("Failed to store media object.", error);
     throw new MediaUploadError("The file could not be stored.", 500);
   }
-}
-
-export interface UnoptimizedMediaEntry {
-  key: string;
-  size: number;
-  contentType: string;
-}
-
-export interface ListUnoptimizedResult {
-  entries: UnoptimizedMediaEntry[];
-  done: boolean;
-  cursor?: string;
-}
-
-/**
- * Lists existing `image/*` objects that predate client-side upload
- * compression (no `optimized` tag yet). An admin walks these in the
- * browser — fetch, recompress via the same canvas pipeline as new uploads,
- * replaceMediaObject() — since that keeps the CPU-heavy work off the
- * Worker entirely. Paginated via cursor/limit.
- */
-export async function listUnoptimizedMedia(
-  bucket: R2Bucket,
-  { cursor, limit = 25 }: { cursor?: string; limit?: number } = {},
-): Promise<ListUnoptimizedResult> {
-  const listing = await bucket.list({
-    prefix: "image/",
-    cursor,
-    limit,
-    include: ["customMetadata", "httpMetadata"],
-  });
-
-  const entries = listing.objects
-    .filter((entry) => entry.customMetadata?.optimized !== "1")
-    .map((entry) => ({
-      key: entry.key,
-      size: entry.size,
-      contentType: entry.httpMetadata?.contentType ?? contentTypeFor(entry.key),
-    }))
-    .filter((entry) => COMPRESSIBLE_CONTENT_TYPES.has(entry.contentType));
-
-  return {
-    entries,
-    done: listing.truncated === false,
-    cursor: listing.truncated ? listing.cursor : undefined,
-  };
-}
-
-/** Overwrites an existing media object in place with browser-compressed bytes — same key, so no content references need to change. */
-export async function replaceMediaObject(
-  bucket: R2Bucket,
-  key: string,
-  file: File,
-): Promise<void> {
-  if (!isSafeMediaKey(key)) {
-    throw new MediaUploadError("Invalid media key.", 400);
-  }
-
-  if (!COMPRESSIBLE_CONTENT_TYPES.has(file.type)) {
-    throw new MediaUploadError("Unsupported content type.", 415);
-  }
-
-  if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
-    throw new MediaUploadError(
-      `The file must be ${MAX_IMAGE_UPLOAD_BYTES / 1024 / 1024} MB or smaller.`,
-      413,
-    );
-  }
-
-  const existing = await bucket.head(key);
-  if (!existing) {
-    throw new MediaUploadError("Media object not found.", 404);
-  }
-
-  await bucket.put(key, file.stream(), {
-    httpMetadata: {
-      contentType: file.type,
-      cacheControl: "public, max-age=31536000, immutable",
-    },
-    customMetadata: { optimized: "1" },
-  });
 }
 
 function contentTypeFor(key: string) {
