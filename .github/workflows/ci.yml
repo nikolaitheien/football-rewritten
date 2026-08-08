@@ -9,20 +9,25 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
-          version: 11.5.2
+          version: 11.20.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm exec astro check
+      - name: Lint and type-check
+        run: |
+          pnpm check & lint_pid=$!
+          pnpm exec astro check & astro_pid=$!
+          wait "$lint_pid"; lint_status=$?
+          wait "$astro_pid"; astro_status=$?
+          exit $(( lint_status != 0 ? lint_status : astro_status ))
       - run: pnpm build
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
