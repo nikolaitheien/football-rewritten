@@ -115,15 +115,28 @@ function contentTypeFor(key: string) {
   }
 }
 
-/** Serves an R2 object with ETag + byte-range support (needed for video scrubbing). */
+/**
+ * Serves an R2 object with ETag + byte-range support (needed for video
+ * scrubbing). A Worker's own responses aren't put through Cloudflare's edge
+ * cache automatically the way the static-asset binding is — without this,
+ * every hit here, even for an immutable image never touched since upload,
+ * would re-read from R2. Range requests (video scrubbing) skip the cache
+ * entirely and always go to R2, since only whole-object responses are safe
+ * to cache and reuse across byte-range requests.
+ */
 export async function serveMediaObject(
   bucket: R2Bucket,
   key: string,
   request: Request,
+  waitUntil: (promise: Promise<unknown>) => void,
 ): Promise<Response> {
   if (!isSafeMediaKey(key)) return new Response("Not found.", { status: 404 });
 
   const rangeHeader = request.headers.get("Range");
+  const cache = rangeHeader ? undefined : await caches.open("media");
+  const cached = await cache?.match(request);
+  if (cached) return cached;
+
   const object = await bucket.get(key, {
     range: rangeHeader ? parseRangeHeader(rangeHeader) : undefined,
   });
@@ -153,7 +166,9 @@ export async function serveMediaObject(
   }
 
   headers.set("content-length", String(object.size));
-  return new Response(object.body, { status: 200, headers });
+  const response = new Response(object.body, { status: 200, headers });
+  if (cache) waitUntil(cache.put(request, response.clone()));
+  return response;
 }
 
 function parseRangeHeader(rangeHeader: string): R2Range | undefined {
