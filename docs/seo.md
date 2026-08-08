@@ -127,7 +127,7 @@ can't: the gallery lightbox (`<dialog>` open/close/prev/next/keyboard), the
 YouTube reel's prev/next scroll buttons, and Nav's scroll shadow. Each
 lives as its own `<script is:inline nonce={Astro.locals.cspNonce}>` right
 in the component that renders it (`Nav.astro`, `Gallery.astro`,
-`YouTubeLatest.astro`) rather than one shared script elsewhere — locality
+`Devlogs.astro`) rather than one shared script elsewhere — locality
 over minimizing the script count. `src/middleware.ts` generates a random
 nonce per request (`crypto.getRandomValues`, base64-encoded) into
 `Astro.locals.cspNonce` for all three to use. Two things to know about
@@ -145,7 +145,7 @@ that pattern:
   Astro's compiler decides whether to emit the `Astro` binding a component
   needs based on the frontmatter, not the template, so template-only usage
   throws `Astro is not defined` at render time otherwise. `Gallery.astro`/
-  `YouTubeLatest.astro` don't need the workaround (both already destructure
+  `Devlogs.astro` don't need the workaround (both already destructure
   `Astro.props` in frontmatter), but `Nav.astro` does — its frontmatter
   only imports `navLinks` otherwise, so it needs that explicit line or it
   throws at render. This is what'll bite the next component that adds a
@@ -175,7 +175,7 @@ lower-severity gap than inline scripts — style injection alone is a much
 narrower attack than script injection.
 
 `img-src` allows `https://i.ytimg.com` for YouTube thumbnail images
-(`YouTubeLatest.astro`); everything else media-related is same-origin,
+(`Devlogs.astro`); everything else media-related is same-origin,
 served through `/media/[...key]`.
 
 ## Scope

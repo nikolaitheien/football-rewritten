@@ -1,10 +1,5 @@
 ---
-import "@fontsource/oxanium/700.css";
-import "@fontsource/barlow/400.css";
-import "@fontsource/barlow/500.css";
-import "@fontsource/barlow/600.css";
-import "@fontsource/ibm-plex-mono/500.css";
-import "@fontsource/ibm-plex-mono/600.css";
+import { Font } from "astro:assets";
 import "../styles/globals.css";
 import Nav from "../components/Nav.astro";
 import { SITE_URL } from "../lib/site";
@@ -45,6 +40,11 @@ const canonicalURL = new URL(Astro.url.pathname, SITE_URL).toString();
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonicalURL} />
+
+		<!-- Both render above the fold on every page (hero heading + body copy), so they're worth the preload; Barlow's 500/600 cuts and the mono face are all below the fold and load on demand instead. -->
+		<Font cssVariable="--font-oxanium" preload />
+		<Font cssVariable="--font-barlow" preload={[{ weight: 400 }]} />
+		<Font cssVariable="--font-ibm-plex-mono" />
 		{noindex && <meta name="robots" content="noindex, nofollow" />}
 		<title>{title}</title>
 

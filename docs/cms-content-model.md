@@ -86,7 +86,7 @@ heading (`group: "general"`) rather than interleaved with page sections.
   RSS-driven latest-videos grid in `src/lib/youtube.ts`, a plain `fetch()`
   against the channel's or playlist's public RSS feed (no API key), run
   server-side on every request (SSR), separate from `site-content.ts`'s
-  D1-backed reads. `YouTubeLatest.astro` prefers `playlistId` when set,
+  D1-backed reads. `Devlogs.astro` prefers `playlistId` when set,
   falling back to `channelId`. If the fetch fails or the ID is a
   placeholder, it returns `[]` rather than failing the request.
 - **`pricing`** is "Support the Project" — there's no separate `support`

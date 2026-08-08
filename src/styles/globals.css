@@ -25,9 +25,9 @@
   --color-accent-900: var(--color-amber-900);
   --color-accent-950: var(--color-amber-950);
 
-  --font-display: "Oxanium", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-oxanium);
+  --font-sans: var(--font-barlow);
+  --font-mono: var(--font-ibm-plex-mono);
 
   --color-page: oklch(0.15 0.012 255);
   --color-surface: oklch(0.2 0.015 255);
