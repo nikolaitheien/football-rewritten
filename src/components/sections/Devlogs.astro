@@ -48,7 +48,7 @@ function formatPublishedDate(publishedAt: string) {
 												class="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
 											/>
 											<span class="absolute inset-0 flex items-center justify-center">
-												<span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/90 text-white shadow-lg transition-transform duration-200 group-hover:scale-110">
+												<span class="play-button-shadow flex h-10 w-10 items-center justify-center rounded-full bg-brand-500/90 text-white transition-transform duration-200 group-hover:scale-110">
 													<Icon name="tabler:player-play-filled" class="h-4 w-4" />
 												</span>
 											</span>
@@ -129,6 +129,15 @@ function formatPublishedDate(publishedAt: string) {
 			black calc(100% - var(--reel-fade-right)),
 			transparent 100%
 		);
+	}
+
+	/* Tight contact shadow + soft ambient falloff, instead of Tailwind's
+	   fixed-pixel shadow-lg, which reads as a hard synthetic ring at this
+	   button's small size. */
+	.play-button-shadow {
+		box-shadow:
+			0 1px 3px rgb(0 0 0 / 0.35),
+			0 6px 14px rgb(0 0 0 / 0.18);
 	}
 
 	/* Muted grey scrollbar instead of the browser default. */
