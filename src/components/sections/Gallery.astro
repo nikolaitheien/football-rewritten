@@ -1,6 +1,6 @@
 ---
-import type { CmsGalleryItem } from "../../lib/site-content";
-import { getPublicMediaUrl } from "../../modules/nikocms/media";
+import type { CmsGalleryItem } from "@/lib/site-content";
+import { getPublicMediaUrl } from "@/modules/nikocms/media";
 import Icon from "../ui/Icon.astro";
 import Lightbox from "../ui/Lightbox.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
@@ -28,7 +28,7 @@ const [lead, ...rest] = itemsWithImage;
 	itemsWithImage.length > 0 && (
 		<section
 			id="gallery"
-			class="mx-auto max-w-site px-6 py-24 sm:py-35"
+			class="mx-auto max-w-site px-6 section-y"
 			{...isAdmin ? { "data-cms-collection": "gallery" } : {}}
 		>
 			<SectionHeading heading={heading || "Screenshots & Media"} />

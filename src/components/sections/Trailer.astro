@@ -1,6 +1,6 @@
 ---
-import type { CmsTrailer } from "../../lib/site-content";
-import { getPublicMediaUrl } from "../../modules/nikocms/media";
+import type { CmsTrailer } from "@/lib/site-content";
+import { getPublicMediaUrl } from "@/modules/nikocms/media";
 import Icon from "../ui/Icon.astro";
 
 interface Props {
@@ -17,7 +17,7 @@ const posterUrl = data?.posterImage ? getPublicMediaUrl(data.posterImage) : unde
 	data?.videoUrl && (
 		<section
 			id="trailer"
-			class="mx-auto max-w-site-prose px-6 py-24 sm:py-35"
+			class="mx-auto max-w-site-prose px-6 section-y"
 			{...isAdmin ? { "data-cms-collection": "trailer" } : {}}
 		>
 			<div
@@ -48,7 +48,7 @@ const posterUrl = data?.posterImage ? getPublicMediaUrl(data.posterImage) : unde
 						<Icon name="tabler:player-play-filled" class="h-7 w-7" />
 					</span>
 					<h2 class="relative text-shadow-lg">{data.heading || "Announcement Trailer"}</h2>
-					<span class="relative font-mono text-[11px] tracking-eyebrow text-gray-300 uppercase" data-trailer-caption>
+					<span class="relative font-mono text-eyebrow tracking-eyebrow text-gray-300 uppercase" data-trailer-caption>
 						Pre-alpha footage
 					</span>
 				</button>

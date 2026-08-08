@@ -35,10 +35,36 @@
   --container-site: var(--container-6xl);
   --container-site-prose: var(--container-4xl);
 
+  /* Hairline borders/rules on dark backgrounds — the shared "10% white"
+     boundary used by both Tailwind utilities (border-hairline) and by
+     component <style> blocks (var(--color-hairline)) that can't reach
+     Tailwind's opacity modifiers. */
+  --color-hairline: rgb(255 255 255 / 0.1);
+  --color-hairline-strong: rgb(255 255 255 / 0.16);
+
+  /* Editorial body copy on dark backgrounds (About bio, signature) — cool
+     grays tinted to the page's blue hue rather than neutral gray. */
+  --color-ink-muted: #c6d2dd;
+  --color-ink-faint: #455568;
+
   /* Section headings ("What's In The Game") vs hero ("Football Rewritten") get distinct scales — hero reads as a title card. */
   --text-hero: clamp(2.875rem, 7vw, 6.875rem);
   --text-section: clamp(2.125rem, 4.2vw, 3.875rem);
+  /* Long-form body copy set outside the hero/section scale (About bio, FAQ answers). */
+  --text-copy: 1.0625rem;
+  --text-copy--line-height: 1.68;
+  /* Small mono/uppercase "eyebrow" labels (nav sublabels, index counters, captions). */
+  --text-eyebrow: 0.6875rem;
   --tracking-eyebrow: 0.34em;
+}
+
+/* Standard content-section vertical rhythm, shared by every homepage section. */
+@utility section-y {
+  padding-block: 6rem;
+
+  @media (width >= 40rem) {
+    padding-block: 8.75rem;
+  }
 }
 
 @layer base {

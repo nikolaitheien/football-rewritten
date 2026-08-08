@@ -1,5 +1,5 @@
 ---
-import type { CmsFaqItem } from "../../lib/site-content";
+import type { CmsFaqItem } from "@/lib/site-content";
 import SectionHeading from "../ui/SectionHeading.astro";
 
 interface Props {
@@ -15,7 +15,7 @@ const { heading, items, isAdmin = false } = Astro.props;
 	items.length > 0 && (
 		<section
 			id="faq"
-			class="mx-auto max-w-site-prose px-6 py-24 sm:py-35"
+			class="mx-auto max-w-site-prose px-6 section-y"
 			{...isAdmin ? { "data-cms-collection": "faq" } : {}}
 		>
 			<SectionHeading heading={heading || "Frequently Asked Questions"} center />
@@ -49,7 +49,7 @@ const { heading, items, isAdmin = false } = Astro.props;
 	}
 
 	.faq-row {
-		border-top: 1px solid rgb(255 255 255 / 0.09);
+		border-top: 1px solid var(--color-hairline);
 		cursor: pointer;
 		transition: opacity 160ms ease;
 	}
@@ -59,11 +59,11 @@ const { heading, items, isAdmin = false } = Astro.props;
 	}
 
 	.faq-row[data-expanded="true"] {
-		border-top-color: rgb(255 255 255 / 0.16);
+		border-top-color: var(--color-hairline-strong);
 	}
 
 	.faq-list-end {
-		border-top: 1px solid rgb(255 255 255 / 0.09);
+		border-top: 1px solid var(--color-hairline);
 	}
 
 	/* Hide the native disclosure triangle — Firefox honors list-style,
@@ -131,8 +131,8 @@ const { heading, items, isAdmin = false } = Astro.props;
 		margin: 0;
 		max-width: 640px;
 		padding-bottom: 26px;
-		font-size: 17px;
-		line-height: 1.68;
+		font-size: var(--text-copy);
+		line-height: var(--text-copy--line-height);
 		color: var(--color-gray-400);
 		text-wrap: pretty;
 		opacity: 0;

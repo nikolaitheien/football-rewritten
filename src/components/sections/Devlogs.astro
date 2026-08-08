@@ -1,6 +1,6 @@
 ---
-import type { CmsYoutubeChannels } from "../../lib/site-content";
-import type { YoutubeFeedVideo } from "../../lib/youtube";
+import type { CmsYoutubeChannels } from "@/lib/site-content";
+import type { YoutubeFeedVideo } from "@/lib/youtube";
 import Icon from "../ui/Icon.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
 
@@ -24,7 +24,7 @@ function formatPublishedDate(publishedAt: string) {
 	data && (
 		<section
 			id="devlogs"
-			class="mx-auto max-w-site px-6 py-24 sm:py-35"
+			class="mx-auto max-w-site px-6 section-y"
 			{...isAdmin ? { "data-cms-collection": "youtube" } : {}}
 		>
 			<SectionHeading heading={data.heading || "Devlogs & Updates"} />

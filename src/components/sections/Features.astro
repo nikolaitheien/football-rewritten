@@ -1,6 +1,6 @@
 ---
-import type { CmsFeatureItem } from "../../lib/site-content";
-import { getPublicMediaUrl } from "../../modules/nikocms/media";
+import type { CmsFeatureItem } from "@/lib/site-content";
+import { getPublicMediaUrl } from "@/modules/nikocms/media";
 import SectionHeading from "../ui/SectionHeading.astro";
 
 interface Props {
@@ -30,7 +30,7 @@ const featureStyles = items
 	items.length > 0 && (
 		<section
 			id="features"
-			class="mx-auto max-w-site px-6 py-24 sm:py-35"
+			class="mx-auto max-w-site px-6 section-y"
 			{...isAdmin ? { "data-cms-collection": "features" } : {}}
 		>
 			<SectionHeading heading={heading || "What's In The Game"} />
@@ -59,7 +59,7 @@ const featureStyles = items
 								</div>
 								{item.description && <p class="pl-7 text-sm text-gray-400">{item.description}</p>}
 								{item.highlights && item.highlights.length > 0 && (
-									<ul class="flex flex-wrap gap-x-4 gap-y-1 pl-7 font-mono text-[11px] tracking-wide text-gray-500 uppercase">
+									<ul class="flex flex-wrap gap-x-4 gap-y-1 pl-7 font-mono text-eyebrow tracking-eyebrow text-gray-500 uppercase">
 										{item.highlights.map((highlight) => (
 											<li>{highlight}</li>
 										))}
@@ -92,7 +92,7 @@ const featureStyles = items
 					<div class="absolute inset-x-6 bottom-6">
 						{items.map((item, index) => (
 							<div class:list={["flex-col gap-1", index === 0 ? "flex" : "hidden"]} data-feature-caption={index}>
-								<span class="font-mono text-[11px] tracking-eyebrow text-brand-400">
+								<span class="font-mono text-eyebrow tracking-eyebrow text-brand-400">
 									{String(index + 1).padStart(2, "0")} / {itemCount}
 								</span>
 								<span class="text-lg text-shadow-lg">{item.title}</span>

@@ -1,5 +1,5 @@
 ---
-import type { CmsAbout } from "../../lib/site-content";
+import type { CmsAbout } from "@/lib/site-content";
 
 interface Props {
 	data?: CmsAbout | null;
@@ -15,7 +15,7 @@ const bioParagraphs = (data?.bio ?? "").split(/\n{2,}/).filter(Boolean);
 	data && (
 		<section
 			id="about"
-			class="mx-auto max-w-site px-6 py-24 sm:py-35"
+			class="mx-auto max-w-site px-6 section-y"
 			{...isAdmin ? { "data-cms-collection": "about" } : {}}
 		>
 			<h2 class="about-heading" data-reveal>
@@ -52,9 +52,9 @@ const bioParagraphs = (data?.bio ?? "").split(/\n{2,}/).filter(Boolean);
 	.about-body {
 		columns: 2;
 		column-gap: 2rem;
-		column-rule: 1px solid rgb(255 255 255 / 0.09);
-		border-top: 1px solid rgb(255 255 255 / 0.16);
-		border-bottom: 1px solid rgb(255 255 255 / 0.09);
+		column-rule: 1px solid var(--color-hairline);
+		border-top: 1px solid var(--color-hairline-strong);
+		border-bottom: 1px solid var(--color-hairline);
 		padding-block: 1.5rem;
 	}
 
@@ -68,9 +68,9 @@ const bioParagraphs = (data?.bio ?? "").split(/\n{2,}/).filter(Boolean);
 		margin: 0;
 		font-family: var(--font-sans);
 		font-weight: 400;
-		font-size: 17px;
-		line-height: 1.68;
-		color: #c6d2dd;
+		font-size: var(--text-copy);
+		line-height: var(--text-copy--line-height);
+		color: var(--color-ink-muted);
 		text-wrap: pretty;
 	}
 
@@ -108,7 +108,7 @@ const bioParagraphs = (data?.bio ?? "").split(/\n{2,}/).filter(Boolean);
 		font-size: 10.5px;
 		text-transform: uppercase;
 		letter-spacing: 0.2em;
-		color: #455568;
+		color: var(--color-ink-faint);
 		white-space: nowrap;
 	}
 </style>

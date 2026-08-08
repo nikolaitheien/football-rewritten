@@ -1,6 +1,6 @@
 ---
-import type { CmsPricingItem } from "../../lib/site-content";
-import { getPublicMediaUrl } from "../../modules/nikocms/media";
+import type { CmsPricingItem } from "@/lib/site-content";
+import { getPublicMediaUrl } from "@/modules/nikocms/media";
 import Icon from "../ui/Icon.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
 
@@ -24,7 +24,7 @@ const iconNames: Record<string, string> = {
 	items.length > 0 && (
 		<section
 			id="pricing"
-			class="relative overflow-hidden bg-pricing-band py-24 sm:py-35"
+			class="relative overflow-hidden bg-pricing-band section-y"
 			{...isAdmin ? { "data-cms-collection": "pricing" } : {}}
 		>
 			{imageUrl && <img src={imageUrl} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />}

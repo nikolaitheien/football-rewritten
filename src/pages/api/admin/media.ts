@@ -1,12 +1,12 @@
 import { env } from "cloudflare:workers";
 import type { APIRoute } from "astro";
-import { requireAdmin } from "../../../modules/nikocms/auth";
+import { requireAdmin } from "@/modules/nikocms/auth";
 import {
   MAX_MEDIA_UPLOAD_REQUEST_BYTES,
   MediaUploadError,
   storeMediaObject,
-} from "../../../modules/nikocms/media";
-import { jsonNoStore } from "../../../modules/nikocms/response";
+} from "@/modules/nikocms/media";
+import { jsonNoStore } from "@/modules/nikocms/response";
 
 export const POST: APIRoute = async (context) => {
   const authError = await requireAdmin(context);

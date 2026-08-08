@@ -1,0 +1,40 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+import Layout from "@/layouts/Layout.astro";
+
+export const prerender = false;
+
+// Astro renders this page in place of a generic error response whenever an
+// on-demand route throws — the error itself is passed as a prop. Logged
+// server-side (Workers logs) so it's visible without exposing internals to
+// the visitor.
+const { error } = Astro.props;
+console.error("Unhandled server error.", error);
+---
+
+<Layout title="Red Card! — Football Rewritten" description="Something went wrong on our end." noindex>
+	<section class="mx-auto flex max-w-site-prose flex-col items-center gap-6 px-6 py-32 text-center">
+		<div class="relative">
+			<Icon name="tabler:alert-triangle-filled" class="h-28 w-28 text-brand-400" />
+			<Icon
+				name="tabler:square-rounded-x-filled"
+				class="absolute -right-8 -top-2 h-10 w-10 rotate-12 text-accent-400"
+			/>
+		</div>
+		<p class="font-mono text-sm font-semibold uppercase tracking-widest text-accent-400">
+			Red card — sent off
+		</p>
+		<h1 class="text-4xl font-bold sm:text-6xl">500</h1>
+		<p class="text-lg text-gray-400">
+			Something broke on our end, not yours. The ref's already reviewing the footage — try
+			again in a moment.
+		</p>
+		<a
+			href="/"
+			class="mt-2 flex items-center gap-2 bg-brand-500 px-6 py-3 font-semibold text-black transition-all hover:scale-105 hover:bg-brand-400"
+		>
+			<Icon name="tabler:arrow-left" class="h-5 w-5" />
+			Back to kickoff
+		</a>
+	</section>
+</Layout>

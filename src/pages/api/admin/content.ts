@@ -1,15 +1,15 @@
 import { env } from "cloudflare:workers";
 import type { APIRoute } from "astro";
-import { requireAdmin } from "../../../modules/nikocms/auth";
+import { requireAdmin } from "@/modules/nikocms/auth";
 import {
   loadContent,
   MAX_CONTENT_DOCUMENT_BYTES,
   RequestBodyTooLargeError,
   readJsonBody,
   saveContent,
-} from "../../../modules/nikocms/content";
-import { jsonNoStore } from "../../../modules/nikocms/response";
-import { cmsSchema } from "../../../schemas/cms";
+} from "@/modules/nikocms/content";
+import { jsonNoStore } from "@/modules/nikocms/response";
+import { cmsSchema } from "@/schemas/cms";
 
 export const GET: APIRoute = async (context) => {
   const authError = await requireAdmin(context);

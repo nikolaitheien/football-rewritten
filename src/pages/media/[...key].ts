@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import type { APIRoute } from "astro";
-import { serveMediaObject } from "../../modules/nikocms/media";
+import { serveMediaObject } from "@/modules/nikocms/media";
 
 export const prerender = false;
 
