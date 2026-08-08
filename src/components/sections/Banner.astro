@@ -17,7 +17,7 @@ const imageUrl = data?.image ? getPublicMediaUrl(data.image) : null;
 			class="relative flex min-h-80 items-center justify-center overflow-hidden bg-surface py-20"
 			{...isAdmin ? { "data-cms-collection": "banner" } : {}}
 		>
-			{imageUrl && <img src={imageUrl} alt="" class="absolute inset-0 h-full w-full object-cover" />}
+			{imageUrl && <img src={imageUrl} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />}
 			<div class="absolute inset-0 bg-page/60" />
 			<h2 class="relative mx-auto max-w-site-prose px-6 text-center text-shadow-lg" data-reveal>
 				{data.heading}

@@ -27,7 +27,7 @@ const iconNames: Record<string, string> = {
 			class="relative overflow-hidden bg-pricing-band py-24 sm:py-35"
 			{...isAdmin ? { "data-cms-collection": "pricing" } : {}}
 		>
-			{imageUrl && <img src={imageUrl} alt="" class="absolute inset-0 h-full w-full object-cover" />}
+			{imageUrl && <img src={imageUrl} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />}
 			<div class="absolute inset-0 bg-page/75" />
 			<div class="relative mx-auto max-w-site px-6">
 				<SectionHeading heading={heading || "Support the Project"} center />

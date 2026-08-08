@@ -19,7 +19,7 @@ const imageUrl = data?.image ? getPublicMediaUrl(data.image) : null;
 			class="relative flex min-h-96 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,var(--color-brand-950)_0%,var(--color-page)_75%)] py-24"
 			{...isAdmin ? { "data-cms-collection": "bottomCta" } : {}}
 		>
-			{imageUrl && <img src={imageUrl} alt="" class="absolute inset-0 h-full w-full object-cover" />}
+			{imageUrl && <img src={imageUrl} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />}
 			{imageUrl && <div class="absolute inset-0 bg-page/75" />}
 			<div class="relative mx-auto flex max-w-xl flex-col items-center gap-5 px-6 text-center" data-reveal>
 				<h2 class="text-shadow-lg">{data.heading}</h2>

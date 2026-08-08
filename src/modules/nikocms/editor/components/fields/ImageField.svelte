@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { FieldDef } from "../../../content/models";
-  import { getPublicMediaUrl } from "../../../media";
+  import { getPublicMediaUrl } from "../../../media/url";
   import { AdminApiError, uploadMedia } from "../../api";
+  import { compressImageFile } from "../../lib/compressImage";
 
   interface Props {
     field: FieldDef;
@@ -38,7 +39,8 @@
     operation = "uploading";
 
     try {
-      const media = await uploadMedia(file, kind);
+      const upload = kind === "image" ? await compressImageFile(file) : file;
+      const media = await uploadMedia(upload, kind);
       onChange(media.key);
       onCommit();
       operation = "ready";
